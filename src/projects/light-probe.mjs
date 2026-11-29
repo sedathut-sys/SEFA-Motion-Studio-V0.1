@@ -1,0 +1,10 @@
+import {validateProject} from '../engine/scene.mjs';
+import {track} from '../engine/animation.mjs';
+import {loadModel} from '../engine/3d/loader.mjs';
+import {drawRasterModel} from '../engine/3d/raster.mjs';
+const t=track;
+const model=loadModel({geometries:{floor:{kind:'box',args:[6,.18,5]},sphere:{kind:'sphere',args:[.78,24,14]},box:{kind:'box',args:[1.25,1.25,1.25]},pedestal:{kind:'cylinder',args:[.95,.23,28]}},materials:{floor:{baseColor:'#8795a9',roughness:.85},chrome:{baseColor:'#d6e5f5',metallic:.95,roughness:.19},matte:{baseColor:'#c87e43',metallic:.05,roughness:.78},stand:{baseColor:'#334d67',metallic:.4,roughness:.4}},nodes:[{id:'stage',transform:{rx:.23},children:[{id:'ground',geometry:'floor',material:'floor',transform:{ty:-1.22,tz:-.25}},{id:'stand',geometry:'pedestal',material:'stand',transform:{tx:-1.03,ty:-.99}},{id:'chrome',geometry:'sphere',material:'chrome',transform:{tx:-1.03,ty:-.09}},{id:'matte',geometry:'box',material:'matte',transform:{tx:1.05,ty:-.43,ry:.4},tracks:{ry:t([0,.4],[89,1.1,'smooth'])}}]}]});
+export const lights=[{type:'ambient',color:'#b4cfff',intensity:.31},{type:'directional',direction:[-1,2,1],color:'#fff1dc',intensity:2.9},{type:'point',position:[2,2,2],color:'#68b5ff',intensity:14,range:8,tracks:{x:t([0,2.4],[89,-2.4,'smooth'])}}];
+export const lightProbe=validateProject({id:'LightProbe',width:640,height:360,fps:30,durationInFrames:90,scenes:[{id:'studio',start:0,end:90,background:'#111b2b',objects:[{id:'model',type:'lit3d',base:{x:320,y:155,scale:1.65},props:{}},{id:'caption',type:'text',base:{x:320,y:329,z:2},props:{text:'SEFA  /  MATERIAL & LIGHT LAB',size:17,color:'#d7e8fa'}}]}]});
+export const lightRenderers={lit3d(ctx,p,e){drawRasterModel(ctx,model,e.local,{width:360,height:184,distance:7,focal:265,lights,environmentStrength:.9,shadows:true})}};
+export {model as lightModel};

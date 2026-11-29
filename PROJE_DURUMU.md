@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.4
+# SEFA Motion Studio — V0.5
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -47,3 +47,8 @@ Motor modülleri: geometri (kutu, düzlem, küre, silindir, özel üçgen mesh),
 ## V0.4 teknik kabul — 29.11.2026
 - Actions 46249391197: completed/success; 43/43 test (19 eski, 24 yeni), 120/120 kare, kaynak regresyon kontrolü ve MP4 tam decode başarılı. Artifact 15304149904, ZIP 166786 bayt; SHA-256 715fd4a5845053d068222f6cfc7fcbdd73b6b20fc37d0ee6f399731c8f3e9ebe yerel paketle eşleşti.
 - Yerel doğrulama: H.264, 640×360, 30 FPS, 120 kare, 4 sn video (4.053333 sn konteyner), 314685 bayt, sessiz AAC akışı, tam decode başarılı. İki JPEG incelendi. Örnek ürün etiketi silindir gövdesiyle kesişiyor; model yerleşimi ve painter sıralama sınırlaması görünür. Düz yüzey gölgelemesi ve affine UV nedeniyle profesyonel görsel kalite kabulü yapılmadı. Örnek düzeltmesi için tekrar render yapılmadı. V0.4 teknik kapsamı karşılandı, kullanıcı onayı bekleniyor. V0.5 başlanmadı. Ücretli API, Codex ve diğer repo değişikliği yok; tek kısa render.
+
+## V0.4 kullanıcı onayı
+Kullanıcı V0.4 teknik kabulünü onayladı. archive/v0.4, commit 4eb6f1b30d1800ed3dce697cecaaa204cf5bebae.
+## V0.5 ışıklandırma ve derinlik altyapısı
+Genel 3D motoruna yeni CPU raster yolu: piksel düzeyi z-buffer, near-plane clipping, perspektif doğru UV, doğrusal renk ve ton eşleme. Yönlü/noktasal/ortam ışığı, animasyonlu ışık konumu, GGX/Schlick tabanlı doğrudan malzeme tepkisi, analitik ortam yansıması, BVH ile geometrik sert gölge ışınları. Eski painter yolu uyumluluk için korunur; yeni projeler yeni raster yolunu kullanabilir. Sınırlamalar: düz üçgen normalleri, tek örnek sert gölge, analitik çevre yansıması (sahne nesnelerinin gerçek yansıması değil), CPU düşük çözünürlük, saydamlık ve tam GI yok. Yeni kamera V0.6 kapsamındadır. Test sahnesi metal küre/mat kutu ve zemin, 3 sn / 90 kare. 43 eski + 23 yeni test, tek kısa kabul renderı; sonuç bekleniyor.
