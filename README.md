@@ -1,4 +1,4 @@
-# SEFA Motion Studio V0.6
+# SEFA Motion Studio V0.7
 
 Bağımsız 20 saniyelik Galaksi Savaşları: Son Filo konsept fragmanı. 1280×720, 30 FPS, 600 kare, özgün sentezlenmiş ses; gerçek oyun içi kayıt değildir. Özel oyun depolarına ait kaynaklar kullanılmaz.
 
@@ -26,3 +26,6 @@ Yerel dosya içe alma: `await loadModelFile(file)` ile .obj veya .json; File nes
 
 ## V0.6
 `npm test`, `npm run render:camera-probe`. `camera.mjs`: dünya uzayında kamera, orbit, takip, FOV/zoom, roll, ortografik, shot ve dissolve. `focus.mjs`: yaklaşık derinlik odak filtresi. `raster.mjs` opsiyonel camera veya `renderCameraSequence` kullanır. Kamera track kareleri proje yerel zamanında tanımlanır. Önceki varsayılan raster yolu korunur.
+
+## V0.7
+`npm test`, `npm run render:fx-probe`. `src/engine/fx`: `effectPreset(name,{seed,start,end,position,overrides})`, `evaluateEmitters(emitters,seconds)`, `drawParticles(ctx,particles,{camera,width,height,scale})`. 3B fizik ve 2B/3B kamera projeksiyonlu Canvas efektleri; yatay zemin çarpışması, hacimsel simülasyon veya mesh örtülmesi yok. 4 sn dört panelli FxProbe.

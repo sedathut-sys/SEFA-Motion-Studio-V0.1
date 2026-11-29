@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.6
+# SEFA Motion Studio — V0.7
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -72,3 +72,8 @@ Dünya uzayında look-at kamera, perspektif/ortografik izdüşüm, FOV, zoom, ro
 - Actions 46250414392, commit 9b51e5e47053542c4dfb9e85f38d54d7d1e0d149: completed/success, 12/12 işlem adımı, 87/87 test (66 eski + 21 yeni), 0 hata, 90/90 kare, kaynak regresyonu ve MP4 tam decode başarılı.
 - Artifact 15305722359: ZIP 178569 bayt, SHA-256 6ca51b75a444b7ae05c1bb190cd92f24f90bf2101092cb97e3d953941dc9bc17 yerel indirilen paketle eşleşti. Yerel ffprobe: H.264, 640×360, 30 FPS, 90 kare, 3.000 sn görüntü (3.050667 sn konteyner), 286316 bayt, AAC akışı. Yerel ffmpeg tam decode başarılı. İki gerçek JPEG açılıp incelendi; perspektif ve ortografik kadraj farkı görünür. Kaynak testleri hedef takibi, yörünge, FOV/zoom, sarsıntı, near/far clipping, odak filtresi, dissolve ve gerçek raster entegrasyonunu kapsar.
 - Görsel sınırlamalar: 360×184 iç raster, düşük detay ve köşeli yüzeyler, ilk örnekte ön sütun ana nesneyi kısmen örtüyor; profesyonel görsel kabul iddiası yok. Alan derinliği yaklaşık yüzey içi filtre, fiziksel lens/bokeh değil. Kamera testini engelleyen önemli kusur saptanmadı; yeni render veya kod düzeltmesi yapılmadı. V0.6 teknik kabulü kullanıcı onayına sunuldu. V0.7 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
+
+## V0.6 kullanıcı onayı
+Kullanıcı V0.6 teknik kabulünü onayladı. archive/v0.6, commit 075f24a02bd376017baee9e028569fcc1a73657d.
+## V0.7 parçacık, fizik ve efekt motoru
+src/engine/fx: bağımsız deterministik yayıcı, sürekli/burst doğum, tohumlu rastgelelik, ömür ve boyut/opaklık eğrisi, parçacık bütçesi, 3B hız/yerçekimi/rüzgâr (ivme)/sürüklenme, sabit adımlı yatay zemin çarpışması ve sekme/sürtünme; Canvas parçacık çizimi, isteğe bağlı V0.6 kamera projeksiyonu. Ateş, duman, kıvılcım, patlama, yağmur, kar, enerji şablonları. Simülasyon kare sırasına bağımsız. Sınırlamalar: sadece yatay zemin çarpışması, parçacık-parçacık ve mesh çarpışması yok, hacimsel duman/akışkan/gerçek aydınlatma yok; 3B kamera projeksiyonu mevcut fakat 3D sahne z-buffer ile ortak örtülme henüz yok. Önceki motor dosyaları korunur. Dört panelde tüm yedi efekt, 4 sn/120 kare; 87 eski + 25 yeni test ve tek kısa kabul renderı. Sonuç bekleniyor, V0.8 başlamadı.
