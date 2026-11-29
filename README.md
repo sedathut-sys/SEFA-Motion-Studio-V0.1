@@ -100,5 +100,7 @@ Open the local editor and Commands dialog. Example: `oluştur; şablon=ürün; s
 
 V0.17 verified: 471/471 tests, 16 real browser checks, actual command panel and generated Three.js preview. Two initial browser failures corrected; final Actions succeeded. See PROJE_DURUMU.md for limitations. V0.18 not started.
 
-## V0.18 — local high-resolution export (acceptance pending)
+## V0.18 — local high-resolution export (technical verification passed; user acceptance pending)
 Editor exports a render job JSON (resolution/FPS/quality). Run `node scripts/export-queue.mjs job.json out/export` with npm ci, FFmpeg and FFprobe. Accepts single job or [{id,job}] queue. Fits source aspect with letterboxing, scales coordinates and native model3d viewport (or source option); rig/raster source detail retained. FPS conversion samples existing source frames and rejects non-integral output duration. CRF or target bitrate, AAC, sequential queue, estimated buffer/pixel-frame limits and subprocess timeout. Not a hard RAM guarantee. Blender native resolution requires matching precomputed cache. No browser-direct MP4; local CLI writes and validates actual MP4. 4K still and one short 1080p video planned.
+
+V0.18 verified: 497/497 tests, actual 4K still and one-second 1080p/24 FPS H.264/AAC export, sequential queue and sync checks. First Actions failed before rendering because FFmpeg was absent; second successful. No 4K MP4 or actual peak RAM claim. See PROJE_DURUMU.md. V0.19 not started.
