@@ -1,0 +1,40 @@
+name: V0.16 editor acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/editor-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: All regression and editor tests
+        run: npm test
+      - name: Preserve prior source
+        run: git diff --exit-code 8afbbe126fc581307b07e24503054bf2093bd33e -- package.json package-lock.json src public/library tests ':(exclude)src/editor/**' ':(exclude)src/engine/editor/**' ':(exclude)tests/editor.test.mjs'
+      - name: Real browser acceptance
+        run: |
+          mkdir -p out
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/editor-browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-v016-editor
+          path: out/
+          retention-days: 1
