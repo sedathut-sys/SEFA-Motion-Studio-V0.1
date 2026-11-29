@@ -13,3 +13,6 @@ Profesyonel sinematik kalite sertifika edilmedi. Basit modeller, sınırlı çev
 
 ## RC1 doğrulama kaydı
 523/523 otomatik test, 18/18 tarayıcı kontrolü, gerçek 2 sn 1080p/12 FPS üç motorlu MP4; Blender bir sabit kaynak karesi. [Actions sonucu](https://github.com/sedathut-sys/SEFA-Motion-Studio-V0.1/actions/runs/46299197270). V1.0 yayımlanmadı, profesyonel kalite ve 4K video kabulü açık.
+
+## RC2-A fiziksel yüzey ayarları
+JSON model varlığında render.studioLook ile materials (coat, coatRoughness, ior, anisotropy, anisotropyRotation), shadow (extent,bias,normalBias,mapSize), sunAngle ve pointRadius ayarlanabilir. Three.js shadow ayarları, Cycles fiziksel ışık boyutu; motorlar birebir aynı optik hesap değildir. GLB ve Legacy bu yeni look için desteklenmez. Eski projeler otomatik değiştirilmez. RC2-A henüz kabul edilmedi; RC2-B çevre/model/kamera, RC2-C hareketli Cycles, RC3 kullanılabilirlik, RC4 üretim kabulü. Dört dakikalık video beklemede.

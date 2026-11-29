@@ -1,3 +1,4 @@
+import {studioLook} from '../quality/look.mjs';
 import {loadModel} from '../3d/loader.mjs';
 import {flatten} from '../3d/transform.mjs';
 import {cameraState} from '../3d/camera.mjs';
@@ -18,10 +19,11 @@ export function buildBlenderPacket(p,frame){
  if(![width,height,samples].every(Number.isInteger)||width<1||height<1||width*height>8294400||samples<1||samples>256)throw Error('Invalid Cycles settings');
  const environmentStrength=r.environmentStrength??.6,exposure=r.exposure??1;
  if(!Number.isFinite(environmentStrength)||environmentStrength<0||!Number.isFinite(exposure)||exposure<=0)throw Error('Invalid environment/exposure');
+ const look=studioLook(p);
  const geometry=Object.fromEntries(Object.entries(m.geometries).map(([k,g])=>[k,{...g,kind:p.model.geometries[k].kind,args:p.model.geometries[k].args||[]}]));
  const materials=Object.fromEntries(Object.entries(m.materials).map(([k,v])=>[k,{...v,linear:linearColor(v.baseColor)}]));
  const textures=Object.fromEntries(Object.entries(m.textures).map(([k,t])=>[k,{...t,linear:t.colors.map(linearColor)}]));
- return {schemaVersion:BLENDER_PACKET_VERSION,blenderVersion:BLENDER_VERSION,frame,width,height,samples,environmentStrength,exposure,geometry,materials,textures,nodes:flatten(m.nodes,frame),camera:cameraState(p.camera||{},frame,m.nodes),lights:(r.lights||[]).map(l=>({...lightAt3D(l,frame),castsShadow:r.shadows!==false&&l.castsShadow!==false}))};
+ return {...(look?{studioLook:look}:{}),schemaVersion:BLENDER_PACKET_VERSION,blenderVersion:BLENDER_VERSION,frame,width,height,samples,environmentStrength,exposure,geometry,materials,textures,nodes:flatten(m.nodes,frame),camera:cameraState(p.camera||{},frame,m.nodes),lights:(r.lights||[]).map(l=>({...lightAt3D(l,frame),castsShadow:r.shadows!==false&&l.castsShadow!==false}))};
 }
 export function blenderRequests(project,frames){
  validateTimeline(project);const result=new Map();

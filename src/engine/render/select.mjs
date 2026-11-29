@@ -1,9 +1,10 @@
+import {studioLook} from '../quality/look.mjs';
 import {validateTimeline} from '../timeline/project.mjs';
 import {backendId} from './session.mjs';
 export const engineCapabilities=Object.freeze({
  legacy:Object.freeze({features:Object.freeze(['json','scalarPbr','proceduralTexture','camera','keyframes','shadows']),maxPixels:4000000,offline:false}),
- three:Object.freeze({features:Object.freeze(['json','scalarPbr','proceduralTexture','camera','keyframes','shadows','glb','fileMaps','hdri','smoothNormals']),maxPixels:8294400,offline:false}),
- blender:Object.freeze({features:Object.freeze(['json','scalarPbr','proceduralTexture','camera','keyframes','shadows','smoothNormals','globalIllumination','objectReflections','pathTracing']),maxPixels:8294400,offline:true})
+ three:Object.freeze({features:Object.freeze(['json','scalarPbr','proceduralTexture','camera','keyframes','shadows','glb','fileMaps','hdri','smoothNormals','studioLook']),maxPixels:8294400,offline:false}),
+ blender:Object.freeze({features:Object.freeze(['json','scalarPbr','proceduralTexture','camera','keyframes','shadows','smoothNormals','globalIllumination','objectReflections','pathTracing','studioLook']),maxPixels:8294400,offline:true})
 });
 const engines=Object.keys(engineCapabilities),known=new Set(Object.values(engineCapabilities).flatMap(x=>x.features));
 export function assetRequirements(props={},library){
@@ -15,6 +16,7 @@ export function assetRequirements(props={},library){
  if(props.libraryEnvironment||props.libraryResources?.environment)out.add('hdri');
  for(const ref of Object.values(props.libraryMaterials||{})){out.add('scalarPbr');if(library){/* Async material inspection is done before selection. */}else out.add('fileMaps')}
  for(const m of Object.values(props.libraryResources?.materials||{})){out.add('scalarPbr');if(Object.keys(m.maps||{}).length)out.add('fileMaps')}
+ if(props.render?.studioLook!==undefined){studioLook(props);if(out.has('glb'))throw Error('Studio look currently requires JSON geometry');out.add('studioLook')}
  if(props.render?.shadows!==false)out.add('shadows');
  return [...out].sort();
 }

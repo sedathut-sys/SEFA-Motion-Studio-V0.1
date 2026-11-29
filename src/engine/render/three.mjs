@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {studioLook} from '../quality/look.mjs';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {loadModel} from '../3d/loader.mjs';
@@ -36,17 +37,18 @@ export function createThreeBackend({prepareResources}={}){
  function collect(scene,resources){scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:o.material?[o.material]:[])){for(const v of Object.values(m))if(v?.isTexture)resources.add(v);resources.add(m)}if(o.shadow)resources.add(o.shadow)});return resources}
  function release(scene,resources,cleanup,mixer){mixer?.stopAllAction();const original=new Set(resources);collect(scene,resources);cleanup?.();const images=new Set();for(const v of resources){if(original.has(v)&&v.isTexture&&v.image?.close)images.add(v.image);v.dispose?.()}for(const im of images)im.close()}
  function init(){if(renderer)return;renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();environment=pm.fromScene(room,.04);room.dispose();pm.dispose()}
- function buildMaterial(m,textures){
- const mat=new T.MeshStandardMaterial({color:m.baseColor,metalness:m.metallic,roughness:m.roughness,emissive:m.baseColor,emissiveIntensity:m.emissive});
+ function buildMaterial(m,textures,physical){
+ const base={color:m.baseColor,metalness:m.metallic,roughness:m.roughness,emissive:m.baseColor,emissiveIntensity:m.emissive};
+ const mat=physical?new T.MeshPhysicalMaterial({...base,clearcoat:physical.coat,clearcoatRoughness:physical.coatRoughness,ior:physical.ior,anisotropy:physical.anisotropy,anisotropyRotation:physical.anisotropyRotation}):new T.MeshStandardMaterial(base);
  if(m.texture){const tex=new T.CanvasTexture(textureCanvas(textures[m.texture]));tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;mat.map=tex;mat.color.set('#ffffff')}
  return mat;
  }
  async function prepare(p){
- if(disposed)throw Error('Three backend disposed');if(scenes.has(p))return;init();const scene=new T.Scene();scene.environment=environment.texture;scene.environmentIntensity=p.render?.environmentStrength??.6;
+ if(disposed)throw Error('Three backend disposed');if(scenes.has(p))return;const look=studioLook(p);init();const scene=new T.Scene();scene.environment=environment.texture;scene.environmentIntensity=p.render?.environmentStrength??.6;
  const root=new T.Group();scene.add(root);let model=null,meshes=new Map(),mixer=null,actions=[],cleanup;const resources=new Set();try{
  if(p.glbBase64){const gltf=await new GLTFLoader().parseAsync(embeddedGlb(p.glbBase64),'');root.add(gltf.scene);gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(gltf.animations.length){mixer=new T.AnimationMixer(gltf.scene);actions=gltf.animations.map(a=>mixer.clipAction(a));actions[0].play()}}
- else{model=loadModel(p.model);const gs=Object.fromEntries(Object.entries(model.geometries).map(([k,g])=>[k,toThreeGeometry(p.model.geometries[k],g)]));for(const g of Object.values(gs))resources.add(g);const ms=Object.fromEntries(Object.entries(model.materials).map(([k,m])=>{const mat=buildMaterial(m,model.textures);mat.name=k;resources.add(mat);if(mat.map)resources.add(mat.map);return [k,mat]}));for(const n of flatten(model.nodes,0)){const m=new T.Mesh(gs[n.geometry],ms[n.material]);m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true;root.add(m);meshes.set(n.id,m)}}
- const lights=(p.render?.lights||[]).map(spec=>{const kind=spec.type??'directional';let l=kind==='ambient'?new T.AmbientLight():kind==='point'?new T.PointLight():new T.DirectionalLight();scene.add(l);if(l.isDirectionalLight){scene.add(l.target);Object.assign(l.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.1,far:35});l.shadow.camera.updateProjectionMatrix()}if(l.shadow){const size=p.render?.shadowMapSize??1024;l.shadow.mapSize.set(size,size);l.shadow.bias=-.0002;l.shadow.normalBias=.02;l.shadow.radius=3}return {spec,l}});
+ else{model=loadModel(p.model);const gs=Object.fromEntries(Object.entries(model.geometries).map(([k,g])=>[k,toThreeGeometry(p.model.geometries[k],g)]));for(const g of Object.values(gs))resources.add(g);const ms=Object.fromEntries(Object.entries(model.materials).map(([k,m])=>{const mat=buildMaterial(m,model.textures,look?.materials[k]);mat.name=k;resources.add(mat);if(mat.map)resources.add(mat.map);return [k,mat]}));for(const n of flatten(model.nodes,0)){const m=new T.Mesh(gs[n.geometry],ms[n.material]);m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true;root.add(m);meshes.set(n.id,m)}}
+ const lights=(p.render?.lights||[]).map(spec=>{const kind=spec.type??'directional';let l=kind==='ambient'?new T.AmbientLight():kind==='point'?new T.PointLight():new T.DirectionalLight();scene.add(l);if(l.isDirectionalLight){scene.add(l.target);Object.assign(l.shadow.camera,{left:-(look?.shadow.extent??7),right:look?.shadow.extent??7,top:look?.shadow.extent??7,bottom:-(look?.shadow.extent??7),near:.1,far:35});l.shadow.camera.updateProjectionMatrix()}if(l.shadow){const size=look?.shadow.mapSize??p.render?.shadowMapSize??1024;l.shadow.mapSize.set(size,size);l.shadow.bias=look?.shadow.bias??-.0002;l.shadow.normalBias=look?.shadow.normalBias??.02;l.shadow.radius=3}return {spec,l}});
  collect(scene,resources);if(disposed)throw Error('Three backend disposed during prepare');cleanup=await prepareResources?.({p,scene,root,renderer});
  if(disposed)throw Error('Three backend disposed during prepare');scenes.set(p,{scene,root,model,meshes,mixer,lights,cleanup,resources});
  }catch(e){release(scene,resources,cleanup,mixer);throw e}

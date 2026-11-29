@@ -2,12 +2,18 @@
 import bpy, json, math, sys, time
 from mathutils import Matrix, Vector
 from pathlib import Path
-def build_material(name,m,textures):
+def build_material(name,m,textures,physical=None):
     mat=bpy.data.materials.new(name); mat.use_nodes=True
     tree=mat.node_tree; bs=tree.nodes.get('Principled BSDF')
     bs.inputs['Base Color'].default_value=(*m['linear'],1)
     bs.inputs['Metallic'].default_value=m['metallic']; bs.inputs['Roughness'].default_value=m['roughness']
     bs.inputs['Emission Color'].default_value=(*m['linear'],1); bs.inputs['Emission Strength'].default_value=m['emissive']
+    if physical:
+        bs.inputs['Coat Weight'].default_value=physical['coat']
+        bs.inputs['Coat Roughness'].default_value=physical['coatRoughness']
+        bs.inputs['IOR'].default_value=physical['ior']
+        bs.inputs['Anisotropic IOR Level'].default_value=physical['anisotropy']
+        bs.inputs['Anisotropic Rotation'].default_value=(physical['anisotropyRotation']/(2*math.pi))%1
     if m['texture']:
         t=textures[m['texture']]; size=128; im=bpy.data.images.new(name+'_texture',width=size,height=size,float_buffer=True)
         pixels=[]
@@ -81,7 +87,8 @@ def render(p,path):
     scene.render.resolution_x=p['width'];scene.render.resolution_y=p['height'];scene.render.resolution_percentage=100
     scene.render.film_transparent=True;scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGBA';scene.render.image_settings.color_depth='8'
     scene.view_settings.view_transform='AgX';scene.view_settings.exposure=math.log2(p['exposure'])
-    mats={k:build_material(k,v,p['textures']) for k,v in p['materials'].items()}
+    look=p.get('studioLook',{})
+    mats={k:build_material(k,v,p['textures'],look.get('materials',{}).get(k)) for k,v in p['materials'].items()}
     geo={k:build_mesh(k,v) for k,v in p['geometry'].items()}
     # Mesh copies avoid changing material slots on shared mesh instances.
     for n in p['nodes']:
@@ -94,8 +101,8 @@ def render(p,path):
         d.color=l['color'];d.energy=l['intensity'] if sun else l['intensity']*100
         if hasattr(d,'use_shadow'):d.use_shadow=l['castsShadow']
         if hasattr(d,'cycles') and hasattr(d.cycles,'cast_shadow'):d.cycles.cast_shadow=l['castsShadow']
-        if sun:d.angle=.14
-        else:d.shadow_soft_size=.2
+        if sun:d.angle=look.get('sunAngle',.14)
+        else:d.shadow_soft_size=look.get('pointRadius',.2)
         obj=bpy.data.objects.new(d.name,d);scene.collection.objects.link(obj)
         if sun:obj.rotation_euler=(-Vector(l['direction'])).to_track_quat('-Z','Y').to_euler()
         else:obj.location=l['position']

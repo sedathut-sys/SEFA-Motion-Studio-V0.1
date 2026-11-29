@@ -114,3 +114,6 @@ V0.19 verified: 514/514 tests, 16 real browser regression checks, four same-scen
 See [KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md). Audit fixes: bounded raw asset cache, offline sourceHold/request identity consistency, failed-session and Three resource cleanup, local server path containment, queue output collision guard and hashed WAV cache key. Mixed-engine 1080p audio/marker acceptance planned, 4K moving video and professional visual quality remain separate gates. No tag/release before user approval.
 
 RC1 verified: 523/523 tests, 18 browser checks, one actual Cycles source frame and mixed-engine 1080p H.264/AAC MP4 with encoded marker/audio onset check. Professional visual quality and 4K moving video remain unaccepted. No V1.0 release/tag. See PROJE_DURUMU.md.
+
+## RC2-A — opt-in physical studio look (verification pending)
+Approved audit roadmap RC2 quality, RC3 usability, RC4 production acceptance. `applyStudioLook(project,{finish:'coated'|'satin',shadowMapSize:2048})` for JSON model assets. Three physical clearcoat/IOR/anisotropy and shadow controls; Cycles Principled coat/IOR/anisotropy and light angular size. No claim of identical physical response between engines; old look unchanged unless opted in. Four matched stills planned, no video. Four-minute video suspended. No V1.0 release.

@@ -1,0 +1,54 @@
+name: RC2-A physical studio look acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc2-look.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve previous tests and unaffected sources
+        run: git diff --exit-code f5ccf2a9ae2a55eff2a186d133be7b7b801440b3 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/quality/**' ':(exclude)src/engine/render/three.mjs' ':(exclude)src/engine/render/blender-packet.mjs' ':(exclude)src/engine/render/select.mjs' ':(exclude)src/projects/look-probe.mjs' ':(exclude)tests/look.test.mjs'
+      - name: Prepare matching comparison jobs
+        run: node scripts/rc2-look-prepare.mjs
+      - name: Verified Blender LTS and image verification dependency
+        run: |
+          python3 -m pip install --break-system-packages Pillow==11.3.0
+          cd "$RUNNER_TEMP"
+          V=4.5.16
+          B=blender-$V-linux-x64.tar.xz
+          URL=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 2 --max-time 180 "$URL/$B" -o "$B"
+          curl --fail --location --retry 2 --max-time 30 "$URL/blender-$V.sha256" -o blender.sha256
+          grep " $B$" blender.sha256 | sha256sum -c -
+          tar -xf "$B"
+          echo "BLENDER_BIN=$RUNNER_TEMP/blender-$V-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Two necessary Cycles source frames
+        run: |
+          node scripts/blender-render.mjs out/offline.json 12
+          cp -r public/blender-cache out/blender-cache
+      - name: Four matched stills
+        run: node scripts/export-queue.mjs out/jobs.json out
+      - name: Verify matched image differences and integrity
+        run: python3 scripts/rc2-look-report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-rc2-a-look
+          path: out/
+          retention-days: 1

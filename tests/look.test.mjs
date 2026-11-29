@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {studioLook,applyStudioLook} from '../src/engine/quality/look.mjs';
+import {lookProbe} from '../src/projects/look-probe.mjs';
+import {qualityProbe} from '../src/projects/render-probe.mjs';
+import {assetRequirements,planRenderProject} from '../src/engine/render/select.mjs';
+import {buildBlenderPacket,canonical,requestIdentity} from '../src/engine/render/blender-packet.mjs';
+test('unchanged project has no studio look',()=>assert.equal(studioLook(qualityProbe('three').assets.model.props),null));
+test('apply look preserves geometry, camera and original project',()=>{const p=qualityProbe('three'),before=JSON.stringify(p),q=applyStudioLook(p);assert.deepEqual(q.assets.model.props.model,p.assets.model.props.model);assert.deepEqual(q.assets.model.props.camera,p.assets.model.props.camera);assert.equal(JSON.stringify(p),before);assert.equal(studioLook(q.assets.model.props).materials.chrome.coat,.55)});
+test('satin preset varies coat not base PBR',()=>{const p=applyStudioLook(qualityProbe('three'),{finish:'satin'});assert.equal(studioLook(p.assets.model.props).materials.chrome.coat,.15)});
+test('invalid physical surface fails',()=>{const p=lookProbe('three',true).assets.model.props;for(const v of [-1,2,NaN]){p.render.studioLook.materials.chrome.coat=v;assert.throws(()=>studioLook(p))}});
+test('invalid shadow size and unknown material rejected',()=>{const p=lookProbe('three',true).assets.model.props;p.render.studioLook.shadow.mapSize=100;assert.throws(()=>studioLook(p));p.render.studioLook.shadow.mapSize=1024;p.render.studioLook.materials.missing={coat:.2};assert.throws(()=>studioLook(p))});
+test('legacy cannot silently ignore requested studio look',async()=>{const p=applyStudioLook(qualityProbe('legacy'));await assert.rejects(planRenderProject(p),/No compatible/);delete p.renderBackend;assert.equal((await planRenderProject(p,{goal:'preview'})).decisions[0].chosen,'three')});
+test('GLB studio look explicitly rejected',()=>assert.throws(()=>assetRequirements({glbBase64:'a',render:{studioLook:{}}})));
+test('same baseline packet except opt-in look',()=>{const a=lookProbe('blender').assets.model.props,b=lookProbe('blender',true).assets.model.props,x=buildBlenderPacket(a,12),y=buildBlenderPacket(b,12);assert.ok(y.studioLook);delete y.studioLook;assert.equal(canonical(x),canonical(y));assert.notEqual(requestIdentity(a,12),requestIdentity(b,12))});
+test('camera animation remains unchanged',()=>{const a=lookProbe('blender').assets.model.props,b=lookProbe('blender',true).assets.model.props;assert.deepEqual(buildBlenderPacket(a,42).camera,buildBlenderPacket(b,42).camera)});
+test('explicit three and blender selections support studio look',async()=>{for(const id of ['three','blender'])assert.equal((await planRenderProject(lookProbe(id,true))).decisions[0].chosen,id)});
