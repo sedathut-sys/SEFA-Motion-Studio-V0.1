@@ -1,0 +1,78 @@
+name: V0.11.1 E renderer benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/renderer-benchmark.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: renderer-benchmark
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install exact dependency lock
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: All regression and selection tests
+        run: npm test
+      - name: Check previous source and asset integrity
+        run: git diff --exit-code 32315658e00950339f4951759f210bb89b2f310b -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/assets src/engine/render/session.mjs src/engine/render/three.mjs src/engine/render/blender.mjs src/engine/render/blender-packet.mjs src/projects/render-probe.mjs src/projects/blender-probe.mjs src/render-probe.jsx src/blender-probe.jsx public/library tests/assets.test.mjs tests/render-backend.test.mjs tests/blender.test.mjs scripts/blender-render.py scripts/blender-render.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v0111-ab-stills
+          path: prior-ab
+          run-id: 46258887091
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v0111-c-recovered
+          path: prior-c
+          run-id: 46290536829
+          github-token: ${{ github.token }}
+      - name: Reuse previous reference frames and verify common inputs
+        run: node scripts/benchmark-prepare.mjs
+      - name: Install verified Blender and PNG verifier
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP"
+          V=4.5.16
+          B=blender-$V-linux-x64.tar.xz
+          URL=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 2 --max-time 180 "$URL/$B" -o "$B"
+          curl --fail --location --retry 2 --max-time 30 "$URL/blender-$V.sha256" -o blender.sha256
+          grep " $B$" blender.sha256 | sha256sum -c -
+          tar -xf "$B"
+          echo "BLENDER_BIN=$RUNNER_TEMP/blender-$V-linux-x64/blender" >> "$GITHUB_ENV"
+          python3 -m pip install --quiet --disable-pip-version-check Pillow==11.3.0
+      - name: Record runner and versions
+        run: |
+          { lscpu; free -m; node --version; "$BLENDER_BIN" --version; } > out/runner.txt
+      - name: Measure three new source frames
+        run: |
+          python3 scripts/measure-render.py legacy out/legacy-metrics.json npx remotion still src/render-probe.jsx LegacyRenderProbe out/legacy-42.png --frame=42 --gl=swangle
+          python3 scripts/measure-render.py three out/three-metrics.json npx remotion still src/render-probe.jsx ThreeRenderProbe out/three-42.png --frame=42 --gl=swangle
+          python3 scripts/measure-render.py cycles out/cycles-metrics.json node scripts/blender-render.mjs out/benchmark-project.json 12,42
+          python3 scripts/measure-render.py composite out/composite-metrics.json npx remotion still src/blender-probe.jsx BlenderRenderProbe out/blender-42.png --frame=42 --gl=swangle
+          cp public/blender-cache/manifest.json out/blender-manifest.json
+      - name: Verify six PNGs and benchmark metrics
+        run: |
+          python3 scripts/benchmark-report.py
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';import {selectEngine} from './src/engine/render/select.mjs';const measurements=JSON.parse(readFileSync('out/benchmark.json'));const decisions=['preview','balanced','cinematic'].map(goal=>selectEngine({goal,measurements}));writeFileSync('out/selection.json',JSON.stringify(decisions,null,2));console.log('SEFA_SELECTION',decisions.map(x=>x.chosen))"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.png') != ''
+        with:
+          name: studio-v0111-e-benchmark
+          path: out/
+          retention-days: 1
