@@ -194,3 +194,6 @@ E teknik kabulü mevcut sınırlamalarla kullanıcı tarafından onaylandı. F: 
 
 ### F önizleme kabul kapısı
 Actions 46292276837 completed/success, 312/312 test (296 regresyon + 16 yeni), 14/14 adım, kaynaklar/kilit değişmedi. 3 gerçek 960x540 PNG (24/48/84), ZIP 1457939 bayt SHA-256 48dd566d1d2473b72e527bc01628109e47852cc1cdb22911b3bb71acfc005c48, yerelde hash ve tam PNG açma başarılı. Görsel inceleme: okunabilir yazılar, GLB ürün, metal dokular, Cycles kaynak ve Legacy model, rig ve logo görünür. Basit kompozisyon, sert gölgeler, köşeli Legacy model ve sınırlı efekt; profesyonel görsel kabul değil. Teknik MP4 doğrulaması için yeterli görüldü; 90 kare, 3 sn, aynı proje ve WAV, yeni Cycles render yok. Nihai sonuç bekleniyor.
+
+### F MP4 iş akışı düzeltmesi
+Render adımı 46292443102 çalışmasında başarılı. Mux çağrısında eksik WAV argümanı fark edildi ve düzeltildi; gereksiz otomatik yeniden video üretimini önlemek için iş akışı yalnız manuel dispatch olarak bırakıldı. Ham çıktı mevcut olduğunda ses birleştirme/teknik doğrulama render tekrarı olmadan yapılacak. Nihai doğrulama sonucu ayrıca kaydedilecektir.

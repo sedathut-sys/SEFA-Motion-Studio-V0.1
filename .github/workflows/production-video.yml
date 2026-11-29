@@ -1,8 +1,6 @@
 name: V0.11.1 F gated production MP4
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/production-video.yml']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
@@ -45,7 +43,7 @@ jobs:
         run: |
           command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
       - name: Mux audio without rerender
-        run: node scripts/sync-audio.mjs out/production-raw.mp4 out/production.mp4
+        run: node scripts/sync-audio.mjs out/production-raw.mp4 out/production.wav out/production.mp4
       - name: Verify MP4 and audio synchrony
         run: |
           python3 - <<'PY'
