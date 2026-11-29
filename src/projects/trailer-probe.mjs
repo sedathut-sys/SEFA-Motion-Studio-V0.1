@@ -1,0 +1,4 @@
+export const trailerRequests={
+ TrailerTundra:{id:'trailer-tundra',name:'NORTHBOUND',tagline:'Beyond the frozen horizon',width:960,height:540,seconds:6,environment:'tundra',seed:73,colors:{accent:'#a8e5ff'},character:{primary:'#557d9b',accent:'#f0bc68'},blocks:[{id:'world',kind:'establish',title:'THE FROZEN WORLD',motion:[]},{id:'action',kind:'action',title:'KEEP MOVING',motion:['run','leap','brace'],fx:'sparks'},{id:'end',kind:'title'}]},
+ TrailerNeon:{id:'trailer-neon',name:'NEON FRONTIER',tagline:'A new signal awaits',width:960,height:540,seconds:6,environment:'neon',seed:91,colors:{accent:'#c68dff'},model:'modular-device',materials:{dial:'satin-brass'},hdri:'studio-hdri',cameraRadius:4.9,blocks:[{id:'hero',kind:'character',title:'THE SIGNAL',motion:['idle','walk']},{id:'reveal',kind:'reveal',title:'UNKNOWN TECHNOLOGY',fx:'energy'},{id:'end',kind:'title'}]}
+};

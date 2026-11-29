@@ -1,0 +1,75 @@
+name: V0.14 trailer acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/trailer-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: All regression and trailer tests
+        run: npm test
+      - name: Verify unchanged prior engines and tests
+        run: git diff --exit-code 5463e049e9e2049aea55dfbe7e8e1d8bda712472 -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/assets src/engine/render src/engine/templates src/engine/ads src/index.jsx src/template-entry.jsx src/campaign-entry.jsx public/library tests ':(exclude)tests/trailer.test.mjs'
+      - name: Compile two independent trailers and WAV
+        run: |
+          mkdir -p out
+          node --input-type=module -e "import {trailerRequests} from './src/projects/trailer-probe.mjs';import {writeFileSync} from 'node:fs';for(const [id,r] of Object.entries(trailerRequests))writeFileSync('out/'+id+'.json',JSON.stringify(r,null,2))"
+          node scripts/trailer-build.mjs out/TrailerTundra.json out/tundra
+          node scripts/trailer-build.mjs out/TrailerNeon.json out/neon
+      - name: Render two action timepoints and one model reveal
+        run: |
+          A=$(node -e "const p=require('./out/tundra/project.json');console.log(p.trailer.markers.find(s=>s.scene==='action').frame+7)")
+          B=$(node -e "const p=require('./out/tundra/project.json');console.log(p.trailer.markers.find(s=>s.scene==='action').frame+22)")
+          C=$(node -e "const s=require('./out/neon/project.json').scenes.find(s=>s.id==='reveal');console.log(Math.floor((s.start+s.end)/2))")
+          echo "TRAILER_FRAMES $A $B $C"
+          npx remotion still src/trailer-entry.jsx TrailerTundra out/action-a.png --frame=$A --gl=swangle
+          npx remotion still src/trailer-entry.jsx TrailerTundra out/action-b.png --frame=$B --gl=swangle
+          npx remotion still src/trailer-entry.jsx TrailerNeon out/reveal.png --frame=$C --gl=swangle
+      - name: Verify PNG and stereo audio
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,zlib,wave,json,array,math
+          out=pathlib.Path('out');result={}
+          for name in ('action-a','action-b','reveal'):
+              b=(out/(name+'.png')).read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(960,540) and len(b)>10000
+              pos=8;data=b''
+              while pos<len(b):
+                  n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];v=b[pos+8:pos+8+n];c=struct.unpack_from('>I',b,pos+8+n)[0];assert zlib.crc32(t+v)&0xffffffff==c
+                  if t==b'IDAT':data+=v
+                  pos+=n+12
+              assert len(zlib.decompress(data))>960*540
+              result[name]={'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+          assert result['action-a']['sha256']!=result['action-b']['sha256']
+          for name in ('tundra','neon'):
+              p=out/name/'audio.wav'
+              with wave.open(str(p),'rb') as w:
+                  assert (w.getnchannels(),w.getframerate(),w.getnframes())==(2,48000,288000)
+                  x=array.array('h',w.readframes(w.getnframes()))
+              peak=max(map(abs,x))/32768;rms=math.sqrt(sum(i*i for i in x)/len(x))/32768
+              assert 0<rms and peak<1
+              result[name]={'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'peak':peak,'rms':rms}
+          (out/'verification.json').write_text(json.dumps(result,indent=2))
+          print('SEFA_TRAILER_VERIFICATION '+json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.json') != ''
+        with:
+          name: studio-v014-trailer
+          path: out/
+          retention-days: 1
