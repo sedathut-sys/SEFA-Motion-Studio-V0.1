@@ -1,0 +1,63 @@
+name: Son Filo V0.11 isolated test
+on:
+  push:
+    branches: ['test/son-filo-v011']
+    paths: ['.github/workflows/son-filo-v011-test.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression tests
+        run: npm test
+      - name: Validate new timeline and generate audio
+        run: node scripts/son-filo-v011-test.mjs
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Render 10-second comparison
+        run: npx remotion render src/son-filo-v011-test.jsx SonFiloV011Test out/son-filo-v011-raw.mp4 --codec=h264 --concurrency=2
+      - name: Prepare verification tools
+        timeout-minutes: 2
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            npm install --prefix "$RUNNER_TEMP/sefa-tools" --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @ffmpeg-installer/linux-x64@4.1.0 @ffprobe-installer/linux-x64@5.1.0
+            mkdir -p "$RUNNER_TEMP/sefa-bin"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" "$RUNNER_TEMP/sefa-bin/ffmpeg"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffprobe-installer/linux-x64/ffprobe" "$RUNNER_TEMP/sefa-bin/ffprobe"
+            echo "$RUNNER_TEMP/sefa-bin" >> "$GITHUB_PATH"
+          fi
+      - name: Mux and verify actual MP4
+        run: |
+          node scripts/sync-audio.mjs out/son-filo-v011-raw.mp4 out/son-filo-v011.wav out/son-filo-v011.mp4
+          python3 - <<'PY'
+          import subprocess,json,array,math,wave
+          p='out/son-filo-v011.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video'); a=next(s for s in d['streams'] if s['codec_type']=='audio')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',300)
+          assert (a['codec_name'],int(a['channels']),int(a['sample_rate']))==('aac',2,48000)
+          assert all(abs(float(s['duration'])-10)<.01 and abs(float(s['start_time']))<.001 for s in (v,a))
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          h=lambda f:subprocess.check_output(['ffmpeg','-v','error','-i',f,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'])
+          assert h(p)==h('out/son-filo-v011-raw.mp4')
+          with wave.open('out/son-filo-v011.wav','rb') as f: x=array.array('h',f.readframes(f.getnframes()))
+          y=array.array('f',subprocess.check_output(['ffmpeg','-v','error','-i',p,'-map','0:a:0','-f','f32le','-']))
+          for c in (0,1):
+              u=x[c::2];z=y[c:len(x):2];r=sum(i*j for i,j in zip(u,z))/math.sqrt(sum(i*i for i in u)*sum(j*j for j in z));assert r>.95,r;print('Audio correlation',c,r)
+          print('PASS: 300 frames, 10 seconds, stereo AAC aligned, decode and video stream hash')
+          PY
+          ffmpeg -v error -ss 1.8 -i out/son-filo-v011.mp4 -frames:v 1 out/arrival.jpg
+          ffmpeg -v error -ss 4.8 -i out/son-filo-v011.mp4 -frames:v 1 out/battle.jpg
+          ffmpeg -v error -ss 8.5 -i out/son-filo-v011.mp4 -frames:v 1 out/final.jpg
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/son-filo-v011-raw.mp4') != ''
+        with:
+          name: son-filo-v011-test
+          path: out/
+          retention-days: 1
