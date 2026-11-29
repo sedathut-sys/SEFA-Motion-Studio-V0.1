@@ -1,0 +1,6 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import {acceptanceProbe} from '../src/projects/acceptance-probe.mjs';import {makeJob,makeExportPlan} from '../src/engine/export/profile.mjs';import {prepareProductionProject,requiredOfflineFrames} from '../src/engine/render/production.mjs';import {createAssetLibrary} from '../src/engine/assets/library.mjs';import {saveProject} from '../src/engine/timeline/project.mjs';
+mkdirSync('out',{recursive:true});const project=acceptanceProbe(),settings={profile:'1080p',fps:12,quality:'standard'},job=makeJob(project,settings),plan=makeExportPlan(project,settings);
+const library=createAssetLibrary(JSON.parse(readFileSync('public/library/manifest.json')),p=>readFileSync('public/library/'+p));
+const result=await prepareProductionProject(plan.project,{library}),frames=Array.from({length:24},(_,i)=>i),needed=await requiredOfflineFrames(result.project,frames);
+if(needed.length!==1||needed[0].source!==12)throw Error('Expected exactly one held Cycles frame');
+writeFileSync('out/jobs.json',JSON.stringify([{id:'mixed',job}],null,2));writeFileSync('out/resolved-project.json',saveProject(result.project));writeFileSync('out/motor-plan.json',JSON.stringify(result.decisions,null,2));console.log('SEFA_RC1_PLAN '+JSON.stringify({engines:result.decisions.map(d=>d.chosen),source:needed[0].source,key:needed[0].key}));

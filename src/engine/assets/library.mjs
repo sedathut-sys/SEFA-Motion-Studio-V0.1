@@ -34,16 +34,16 @@ export function validatePbr(m){
  for(const [role,ref] of Object.entries(m.maps||{}))if(!roles.includes(role)||!id(ref))fail('Invalid PBR map role');
  return m;
 }
-export function createAssetLibrary(manifest,readBytes){
+export function createAssetLibrary(manifest,readBytes,{rawMaxBytes=32*1048576,rawMaxEntries=128}={}){
  validateAssetManifest(manifest);if(typeof readBytes!=='function')fail('Asset reader required');
- const index=new Map(manifest.assets.map(a=>[a.id,JSON.parse(JSON.stringify(a))])),cache=new Map(),derived=createMemo();
+ const index=new Map(manifest.assets.map(a=>[a.id,JSON.parse(JSON.stringify(a))])),cache=createMemo({maxBytes:rawMaxBytes,maxEntries:rawMaxEntries,size:v=>v.byteLength,copy:v=>v.slice()}),derived=createMemo();
  const entry=(ref,kind)=>{const a=index.get(ref);if(!a||kind&&a.kind!==kind)fail('Missing or incompatible library asset: '+ref);return a};
- async function bytes(ref,kind){const a=entry(ref,kind);if(!cache.has(ref)){const task=(async()=>{const b=bytesOf(await readBytes(a.path));if(b.length!==a.bytes||await assetHash(b)!==a.sha256)fail('Asset integrity mismatch: '+ref);return b.slice()})();cache.set(ref,task);task.catch(()=>cache.delete(ref))}return (await cache.get(ref)).slice()}
+ async function bytes(ref,kind){const a=entry(ref,kind);return cache.get(ref,async()=>{const b=bytesOf(await readBytes(a.path));if(b.length!==a.bytes||await assetHash(b)!==a.sha256)fail('Asset integrity mismatch: '+ref);return b})}
  async function json(ref,kind){return JSON.parse(new TextDecoder().decode(await bytes(ref,kind)))}
  async function model(ref){const a=entry(ref);if(a.kind==='model-json'){const model=await json(ref,'model-json');loadModel(model);return {model}}if(a.kind==='model-glb'){const glbBase64=assetBase64(await bytes(ref,'model-glb'));embeddedGlb(glbBase64);return {glbBase64}}fail('Not a model: '+ref)}
  async function material(ref){const m=validatePbr(await json(ref,'material')),maps={};for(const [role,key] of Object.entries(m.maps||{})){const a=entry(key,'texture'),colorSpace=['baseColor','emissive'].includes(role)?'srgb':'linear';if(a.colorSpace!==colorSpace)fail('Texture color space mismatch: '+role);const b=await bytes(key,'texture');if(b.length<33||b[0]!==137||b[1]!==80||b[2]!==78||b[3]!==71)fail('Invalid PNG texture');const d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(d.getUint32(16)!==a.width||d.getUint32(20)!==a.height)fail('PNG texture dimensions mismatch');maps[role]={base64:assetBase64(b),colorSpace,width:a.width,height:a.height,sha256:a.sha256}}return {...m,maps}}
  async function environment(ref){const a=entry(ref,'environment'),b=await bytes(ref,'environment');if(!new TextDecoder().decode(b.subarray(0,11)).startsWith('#?RADIANCE'))fail('Invalid Radiance HDR');return {base64:assetBase64(b),sha256:a.sha256}}
- return {entry:(ref,kind)=>JSON.parse(JSON.stringify(entry(ref,kind))),bytes,json,model:ref=>derived.get('model:'+ref,()=>model(ref)),material:ref=>derived.get('material:'+ref,()=>material(ref)),environment:ref=>derived.get('environment:'+ref,()=>environment(ref)),cacheStats:()=>derived.stats(),list:()=>[...index.values()].map(a=>JSON.parse(JSON.stringify(a)))};
+ return {entry:(ref,kind)=>JSON.parse(JSON.stringify(entry(ref,kind))),bytes,json,model:ref=>derived.get('model:'+ref,()=>model(ref)),material:ref=>derived.get('material:'+ref,()=>material(ref)),environment:ref=>derived.get('environment:'+ref,()=>environment(ref)),cacheStats:()=>derived.stats(),rawCacheStats:()=>cache.stats(),clearCaches:()=>{cache.clear();derived.clear()},list:()=>[...index.values()].map(a=>JSON.parse(JSON.stringify(a)))};
 }
 export async function resolveLibraryProject(project,library){
  validateTimeline(project);const p=JSON.parse(JSON.stringify(project));

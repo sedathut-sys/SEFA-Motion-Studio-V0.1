@@ -29,8 +29,8 @@ export function blenderRequests(project,frames){
   for(const [s,local] of [[t.current,t.local],...(t.previous?[[t.previous,t.previousLocal]]:[])]){
    for(const {clip,source} of activeClips(s.layers,local)){const a=project.assets[clip.asset];
     if(a.kind!=='object'||a.type!=='model3d'||backendId(project,a.props)!=='blender')continue;
-    const packet=buildBlenderPacket(a.props,source),key=canonical(packet);
-    if(!result.has(key))result.set(key,{packet,props:a.props,source});
+    const held=a.props.sourceHold??source,key=requestIdentity(a.props,held);
+    if(!result.has(key))result.set(key,{packet:buildBlenderPacket(a.props,held),props:a.props,source:held});
    }
   }
  }

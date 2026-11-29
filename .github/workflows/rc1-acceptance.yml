@@ -1,0 +1,63 @@
+name: V1.0 RC1 technical acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc1-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install lock and all regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve previous tests and unaffected engines
+        run: git diff --exit-code 1b717eb43e34cde29bb61629f64057a94c7645a6 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/assets/library.mjs' ':(exclude)src/engine/render/blender-packet.mjs' ':(exclude)src/engine/render/session.mjs' ':(exclude)src/engine/render/three.mjs' ':(exclude)src/projects/acceptance-probe.mjs' ':(exclude)tests/rc1.test.mjs'
+      - name: Editor and commands, job download and repeated edit memory check
+        run: |
+          mkdir -p out
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/rc1-browser-test.mjs
+      - name: Prepare mixed engine job
+        run: node scripts/rc1-prepare.mjs
+      - name: Install FFmpeg and verified Blender LTS
+        timeout-minutes: 7
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          cd "$RUNNER_TEMP"
+          V=4.5.16
+          B=blender-$V-linux-x64.tar.xz
+          URL=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 2 --max-time 180 "$URL/$B" -o "$B"
+          curl --fail --location --retry 2 --max-time 30 "$URL/blender-$V.sha256" -o blender.sha256
+          grep " $B$" blender.sha256 | sha256sum -c -
+          tar -xf "$B"
+          echo "BLENDER_BIN=$RUNNER_TEMP/blender-$V-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: One required Cycles source frame and reuse
+        run: |
+          node scripts/blender-render.mjs out/resolved-project.json 16,17,18,19,20,21,22,23
+          BLENDER_BIN=/does-not-exist node scripts/blender-render.mjs out/resolved-project.json 16,17,18,19,20,21,22,23
+          cp -r public/blender-cache out/blender-cache
+      - name: Real mixed engine 1080p video
+        run: node scripts/export-queue.mjs out/jobs.json out
+      - name: Actual video and audio marker verification
+        run: python3 scripts/rc1-verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-v100-rc1
+          path: out/
+          retention-days: 1

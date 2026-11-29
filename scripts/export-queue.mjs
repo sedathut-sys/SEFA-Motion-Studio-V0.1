@@ -1,5 +1,5 @@
-import {readFileSync,writeFileSync,mkdirSync,renameSync,existsSync,statSync} from 'node:fs';
-import {join,resolve} from 'node:path';import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,mkdirSync,renameSync,existsSync,statSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';import {join,resolve} from 'node:path';import {execFileSync} from 'node:child_process';
 import {validateJobWithPlan,encodingFlags} from '../src/engine/export/profile.mjs';
 import {createMemo} from '../src/engine/performance/memo.mjs';
 import {runQueue} from '../src/engine/export/queue.mjs';
@@ -13,7 +13,7 @@ const library=createAssetLibrary(JSON.parse(readFileSync('public/library/manifes
 const audioCache=createMemo({maxBytes:32*1048576,maxEntries:4,size:v=>v.byteLength,copy:v=>v.slice()});
 const status=x=>{writeFileSync(join(dir,'queue.tmp'),JSON.stringify(x,null,2));renameSync(join(dir,'queue.tmp'),join(dir,'queue.json'))};
 const results=await runQueue(jobs,async({id,job})=>{
- const {job:j,plan:p}=validateJobWithPlan(job),folder=join(dir,id);mkdirSync(folder,{recursive:true});
+ const {job:j,plan:p}=validateJobWithPlan(job),folder=join(dir,id);if(existsSync(folder)&&readdirSync(folder).length)throw Error('Job output directory is not empty: '+id);mkdirSync(folder,{recursive:true});
  const start=Date.now(),run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit',timeout:Math.max(1,p.settings.timeoutSeconds*1000-(Date.now()-start))});
  const {project,decisions}=await prepareProductionProject(p.project,{library,goal:j.project.commandGoal??'balanced'});
  const frames=j.kind==='still'?[sourceFrame(p,j.frame)]:[...new Set(Array.from({length:p.frames},(_,i)=>sourceFrame(p,i)))];
@@ -23,7 +23,7 @@ const results=await runQueue(jobs,async({id,job})=>{
  const command=process.platform==='win32'?'npx.cmd':'npx';
  if(j.kind==='still'){const out=join(folder,'frame.png');run(command,['remotion','still',...common,out,'--frame=0']);return {file:out,bytes:statSync(out).size,width:p.width,height:p.height,sourceFrame:frames[0],bufferMiB:p.bufferMiB,pixelFrames:p.pixelFrames,engines:decisions.map(d=>d.chosen)}}
  const rawVideo=join(folder,'raw.mp4'),wav=join(folder,'audio.wav'),temp=join(folder,'final.tmp.mp4'),out=join(folder,'final.mp4');
- const audioKey=JSON.stringify([j.project.fps,j.project.durationInFrames,j.project.audioTracks,Object.entries(j.project.assets).filter(([,a])=>a.kind==='audio')]);
+ const audioKey=createHash('sha256').update(JSON.stringify([j.project.fps,j.project.durationInFrames,j.project.audioTracks,Object.entries(j.project.assets).filter(([,a])=>a.kind==='audio')])).digest('hex');
  writeFileSync(wav,await audioCache.get(audioKey,()=>timelineWav(j.project)));
  run(command,['remotion','render',...common,rawVideo,'--codec=h264','--muted',...encodingFlags(p.settings)]);
  run('ffmpeg',['-v','error','-y','-i',rawVideo,'-i',wav,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a',p.settings.audioKbps+'k','-movflags','+faststart','-t',String(p.duration),temp]);
