@@ -65,5 +65,7 @@ D verified: 277/277 tests, 14 committed local assets, one real 720p Three.js/Rem
 
 E verified: 296/296 tests, three reused frame-12 stills, three new frame-42 source renders, measured command time and approximate process-tree RSS. See PROJE_DURUMU.md for measured results and limitations.
 
-## V0.11.1 F — integrated production acceptance (pending)
+## V0.11.1 F — integrated production acceptance (technical verification; user acceptance pending)
 `prepareProductionProject` combines selection and library resolution; `createProductionSession` checks required offline source frames before rendering and registers the existing backends. Explicit `sourceHold` supports offline stills with independent timeline animation, not continuous Cycles 3D animation. The general three-scene acceptance fixture tests the shared timeline, GLB/PBR/HDRI, Legacy model/rig/FX, typography/logo, cached Blender frame, and stereo audio. Preview first; short MP4 only after visual inspection. Existing engines and entry points preserved.
+
+F: 312/312 tests, three verified preview stills, 90/90 rendered and encoded frames; initial video CI mux argument failed, fixed for future manual dispatch. Final 3-second stereo MP4 verified locally without re-render. See PROJE_DURUMU.md for hashes and visual limitations. V0.12 remains blocked pending user acceptance.
