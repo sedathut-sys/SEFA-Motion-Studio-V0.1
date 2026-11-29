@@ -74,3 +74,6 @@ $('command-check').onclick=async()=>{invalidateCommand();const token=commandEpoc
  $('command-apply').disabled=false;cmdStatus('Doğrulandı • uygulamaya hazır')
  }catch(e){if(token===commandEpoch)cmdStatus('Hata: '+e.message)}};
 $('command-apply').onclick=()=>{try{if(!commandPreview)throw Error('Önce doğrulayın');const {preview,expected}=commandPreview;commitCommand(ed,preview,expected);stop();sel={};frame=0;audioSelection=null;invalidateCommand();$('command-dialog').close();refresh();prepare()}catch(e){invalidateCommand();cmdStatus('Hata: '+e.message)}};
+
+import {makeJob} from '../engine/export/profile.mjs';
+$('export-job').onclick=()=>{try{const settings={profile:$('export-profile').value,fps:Number($('export-fps').value),quality:$('export-quality').value};const job=makeJob(p(),settings);download(p().id+'-export.json',JSON.stringify(job,null,2),'application/json');status('Dışa aktarım işi kaydedildi • CLI ile render')}catch(e){error(e)}};

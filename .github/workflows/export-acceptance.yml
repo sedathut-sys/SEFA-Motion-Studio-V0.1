@@ -1,0 +1,42 @@
+name: V0.18 export acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/export-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve previous sources and tests
+        run: git diff --exit-code 00181e7f0a05c94279fee6d1977090a6d438dd26 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/export/**' ':(exclude)src/export-entry.jsx' ':(exclude)src/projects/export-probe.mjs' ':(exclude)src/editor/app.mjs' ':(exclude)tests/export.test.mjs'
+      - name: Ensure FFmpeg
+        run: command -v ffmpeg && command -v ffprobe
+      - name: Prepare two queued jobs
+        run: |
+          mkdir -p out
+          node --input-type=module -e "import {exportProbe} from './src/projects/export-probe.mjs';import {makeJob} from './src/engine/export/profile.mjs';import {writeFileSync} from 'node:fs';const p=exportProbe();writeFileSync('out/jobs.json',JSON.stringify([{id:'4k-still',job:makeJob(p,{profile:'4k',fps:24},'still',12)},{id:'1080p-video',job:makeJob(p,{profile:'1080p',fps:24,bitrateKbps:8000},'video')}],null,2))"
+      - name: Real queued 4K still and one-second 1080p MP4
+        run: node scripts/export-queue.mjs out/jobs.json out
+      - name: Verify actual output integrity and stereo sync
+        run: python3 scripts/verify-export.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-v018-export
+          path: out/
+          retention-days: 1
