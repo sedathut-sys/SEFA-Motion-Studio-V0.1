@@ -80,6 +80,7 @@ export function compileCommand(command,current){
  if(c.action==='create'){
   const builders={template:instantiateTemplate,campaign:buildCampaign,trailer:buildTrailer,social:buildSocial,blank:blankProject};
   const p=builders[c.module](c.request);if(c.engine&&c.engine!=='auto'){delete p.renderBackend;for(const a of Object.values(p.assets))if(a.type==='model3d'&&a.kind==='object')a.props.backend=c.engine}
+  if(c.request.goal!==undefined)p.commandGoal=c.request.goal;
   return validateTimeline(p)
  }
  let p=clone(validateTimeline(current));
@@ -87,7 +88,7 @@ export function compileCommand(command,current){
  return p
 }
 export async function preflightCommand(command,current,{library,manifest,available}={}){
- const project=compileCommand(command,current),plan=await prepareProductionProject(project,{library,available,goal:command.request?.goal??'balanced'});
+ const project=compileCommand(command,current),plan=await prepareProductionProject(project,{library,available,goal:project.commandGoal??'balanced'});
  const frames=Array.from({length:project.durationInFrames},(_,i)=>i);
  const needed=await requiredOfflineFrames(plan.project,frames);
  if(needed.length){const m=typeof manifest==='function'?await manifest():manifest;await verifyOfflineCoverage(plan.project,frames,m)}

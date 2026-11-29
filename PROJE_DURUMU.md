@@ -271,3 +271,5 @@ V0.15 teknik kabul edildi; archive/v0.15 = 8afbbe126fc581307b07e24503054bf2093bd
 
 ## V0.16 onayı / V0.17 geliştirme
 V0.16 teknik kabulü mevcut sınırlamalarla onaylandı, archive/v0.16 = bfb6d3fd462b891bc3c6e5fc9271752310d7f4f4. V0.17 deterministik TR/EN yapılandırılmış komut (verb; key=value), sürümlü JSON, beş üretim yolu (template/campaign/trailer/social/blank), edit operasyonları, atomik batch ve tek undo, ön kontrol ve motor seçimi, gerçek editör dialog + CLI. Doğal dil modeli değil; yanlış hedef/komut açık hata. 443 önceki test ve lock korunacak. Tarayıcı doğrulaması bekleniyor. V0.18 başlamadı.
+
+İlk çalışmada regresyon/komut testleri ve eski kaynak kontrolü geçti. Browser girişindeki literal satır ayırıcı düzeltildi; komut kalite hedefi proje metadata ile önizlemede ve sonraki düzenlemede korunacak şekilde ek test yazıldı. İkinci gerçek tarayıcı kabulü bekleniyor.
