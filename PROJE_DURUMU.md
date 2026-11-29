@@ -93,3 +93,8 @@ src/engine/motion: quaternion rotasyon ve shortest-path SLERP, hiyerarşik iskel
 
 ## V0.8 kabul çalışması
 - Commit a079e610519c23203bee24b2e4915c9af3073bf1; Actions 46252298308. Birim ve regresyon test aşaması başarılı; Remotion kurulumu tamamlandı. Nihai 120 kare MP4 doğrulaması ve kullanıcı onayı bekleniyor.
+
+## V0.8 nihai teknik kabul — 29.11.2026
+- Actions 46252298308, commit a079e610519c23203bee24b2e4915c9af3073bf1: completed/success, 12/12 işlem adımı, 140/140 test (112 eski + 28 yeni), 0 hata, 120/120 kare, kaynak regresyonu ve MP4 tam decode başarılı.
+- Artifact 15306403937: ZIP 189917 bayt; SHA-256 40cf352a7425e355d61be97b59f842f14d8e323cc1a8d51f888a9c2e5153c0e2 yerel paketle eşleşti. ZIP bütünlüğü başarılı. Yerel ffprobe: H.264, 640×360, 30 FPS, 120 kare, 4.000 sn video (4.053333 sn konteyner), 334678 bayt, sessiz AAC akışı; ffmpeg -xerror tam decode başarılı.
+- 1.0 ve 2.8 saniye orijinal JPEG kareleri incelendi; 3.8 saniye karesi mevcut MP4'ten yerelde çıkarıldı (yeniden render değil). Yürüyüş, koşu ve el sallamaya geçiş ile iki kemikli robot kolunun hareketli hedefi takip etmesi görünür. IK hedef doğruluğu otomatik testlerle de kontrol edildi. Sınırlamalar: köşeli rigid karakter, yerinde prosedürel lokomosyon, ayak sabitleme/zemin ve eklem limitleri yok; esnek skinning, motion capture ve yüz animasyonu henüz yok. Robot kolu sabit platform olmadan basit mekanik bağlantılarla gösteriliyor. Profesyonel görsel kalite kabulü değil. Teknik kapsamı engelleyen önemli kusur saptanmadı; bu kontrolde yeni render veya motor kaynak kodu değişikliği yapılmadı. Kullanıcı onayı bekleniyor; V0.9 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
