@@ -105,5 +105,7 @@ Editor exports a render job JSON (resolution/FPS/quality). Run `node scripts/exp
 
 V0.18 verified: 497/497 tests, actual 4K still and one-second 1080p/24 FPS H.264/AAC export, sequential queue and sync checks. First Actions failed before rendering because FFmpeg was absent; second successful. No 4K MP4 or actual peak RAM claim. See PROJE_DURUMU.md. V0.19 not started.
 
-## V0.19 — performance and resource reuse (acceptance pending)
+## V0.19 — performance and resource reuse (technical verification passed; user acceptance pending)
 Bounded derived asset LRU, defensive copies, coalesced reads, reuse prepared model sessions for unchanged model props and FPS, invalidate on model or engine change, recheck Blender coverage, last-frame canvas cache, offline hash deduplication, single export plan validation and bounded WAV cache per queue. No quality setting reductions. Same-scene browser benchmark against archived V0.18; measured task time and sampled Linux process RSS/CPU, not GPU or full export performance guarantees. Existing dependencies unchanged.
+
+V0.19 verified: 514/514 tests, 16 real browser regression checks, four same-scene V0.18/V0.19 runs, identical sampled canvas hashes. Mean edit-ready 209.82 to 7.52 ms for this workload; sampled RSS essentially unchanged, JS heap snapshot increased. No full export speed claim or new MP4. See PROJE_DURUMU.md for method and limitations. V1.0 not started.
