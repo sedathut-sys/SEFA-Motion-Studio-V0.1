@@ -1,0 +1,55 @@
+name: RC2-C moving Cycles acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc2-motion.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve previous tests and sources
+        run: git diff --exit-code 09a60dfc6c3cca1a530f74c7686c213c37b72bbf -- package.json package-lock.json src public/library tests ':(exclude)src/engine/quality/motion.mjs' ':(exclude)src/engine/quality/motion-plan.mjs' ':(exclude)src/projects/motion-probe.mjs' ':(exclude)tests/cinematic-motion.test.mjs'
+      - name: Prepare independent motion sources and coverage
+        run: node scripts/rc2-motion-prepare.mjs
+      - name: Verified Blender LTS FFmpeg and image verification
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python3 -m pip install --break-system-packages Pillow==11.3.0
+          cd "$RUNNER_TEMP"
+          V=4.5.16
+          B=blender-$V-linux-x64.tar.xz
+          URL=https://download.blender.org/release/Blender4.5
+          curl --fail --location --retry 2 --max-time 180 "$URL/$B" -o "$B"
+          curl --fail --location --retry 2 --max-time 30 "$URL/blender-$V.sha256" -o blender.sha256
+          grep " $B$" blender.sha256 | sha256sum -c -
+          tar -xf "$B"
+          echo "BLENDER_BIN=$RUNNER_TEMP/blender-$V-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Twelve unique Cycles sources in two chunks
+        run: |
+          trap 'if [ -d public/blender-cache ]; then cp -r public/blender-cache out/blender-cache; fi' EXIT
+          node scripts/blender-motion.mjs out/motion-job.json out/motion-prep public/blender-cache 6
+      - name: Real 720p motion MP4 and two comparison stills
+        run: node scripts/export-queue.mjs out/jobs.json out
+      - name: Verify every source and encoded frame plus audio marker
+        run: python3 scripts/rc2-motion-verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-rc2-c-motion
+          path: out/
+          retention-days: 1
