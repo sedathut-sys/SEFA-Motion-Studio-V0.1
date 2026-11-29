@@ -123,5 +123,7 @@ Approved audit roadmap RC2 quality, RC3 usability, RC4 production acceptance. `a
 
 RC2-A teknik doğrulama: 533/533 test, gerçek dört 720p karşılaştırma karesi; [Actions](https://github.com/sedathut-sys/SEFA-Motion-Studio-V0.1/actions/runs/46300969317). Yeni fiziksel look kontrolleri çalışıyor, ancak görsel kalite kabul edilmedi. RC2-B/C bekliyor. 4K hareketli ve dört dakikalık video askıda.
 
-## RC2-B cinematic environments (verification pending)
+## RC2-B cinematic environments (technical verification passed; user acceptance pending)
 Portable parametric roundedBox/torus/cyclorama with explicit normals, three new original library model recipes, studio/daylight lighting presets and camera framing/orbit/dolly/reveal. Rectangular area lights in Three (no area shadows) and Cycles; Three-only distance fog. Model catalog generator `node scripts/build-rc2-library.mjs` appends extension entries without changing original 14 base records. Active 720p/1080p; 4K moving and four-minute video suspended.
+
+RC2-B verified: 553/553 tests, five real 720p stills, two Cycles sources. Rounded edges and lighting improve appearance but the cyclorama edge remains visible, outdoor fog is non-volumetric and geometry simple. Professional quality not accepted. RC2-C pending user approval. 4K moving and four-minute video suspended.
