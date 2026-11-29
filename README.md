@@ -85,5 +85,7 @@ V0.13 accepted and archived. Trailer compiler uses V0.12 templates and V0.13 sho
 
 V0.14 verified: 399/399 tests, two independent projects, three real stills, two 6-second stereo WAVs, one successful Actions. No video or new Cycles render; see PROJE_DURUMU.md for scope and visual limitations. V0.15 not started.
 
-## V0.15 — reusable product and social production (acceptance pending)
+## V0.15 — reusable product and social production (technical verification passed; user acceptance pending)
 V0.14 accepted and archived. V0.15 adds five blocks (showcase, turntable, features, infographic, CTA) using existing campaign/template/timeline and common engine selection. Configurable conservative safe margins for 16:9, 9:16 and 1:1; automatic card grid, estimated grapheme text fit, 360-degree camera path, numeric bars with exact proportional width and staggered segment reveal. Values are authored input, not fabricated claims. `node scripts/social-build.mjs request.json out/social` exports project/plan/stereo WAV; `npx remotion studio src/social-entry.jsx` opens separate compositions. Safe margins are configurable design presets, not official social platform specifications. Four stills planned, no full video by default; earlier engines and dependency lock unchanged.
+
+V0.15 verified: 424/424 tests, two independent projects, four actual stills, two 6-second stereo WAVs, one successful Actions. No full video; see PROJE_DURUMU.md for safe-area assumptions, hashes and visual limitations. V0.16 not started.
