@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.7
+# SEFA Motion Studio — V0.8
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -85,3 +85,8 @@ src/engine/fx: bağımsız deterministik yayıcı, sürekli/burst doğum, tohuml
 - Actions 46251523972, commit e47e8bc1f586d65dc8dbb863141a3c6c93cc92a5: completed/success, 12/12 işlem adımı, 112/112 test (87 eski + 25 yeni), 0 hata, 120/120 kare, kaynak regresyonu ve MP4 tam decode başarılı.
 - Artifact 15306585192: ZIP 649982 bayt, SHA-256 0f66523ba6e960da61771504fadbbc7c868d22445081bfbad07441555ff5e061 yerel indirilen paketle eşleşti. Yerel ffprobe: H.264, 640×360, 30 FPS, 120 kare, 4.000 sn görüntü (4.053333 sn konteyner), 780685 bayt, AAC akışı; yerel ffmpeg -xerror tam decode başarılı. 1.0 ve 2.8 saniye JPEG görüntüleri açıldı: ateş/duman, kıvılcım/patlama, yağmur/kar, enerji panelleri görünür.
 - Sınırlamalar: ateş ve duman basit parlak/yarı saydam parçacık kümeleri, gerçek hacimsel akışkan değil; yalnız yatay zemin çarpışması, mesh ve parçacık-parçacık çarpışması yok; 3B kamera projeksiyonu test edildi, ortak 3D z-buffer örtülmesi yok. Dört panelli gerçek MP4 2B efekt çizimini doğrular. Profesyonel görsel kalite kabulü yapılmadı. Mevcut teknik kapsamı engelleyen önemli kusur saptanmadı; bu kontrolde yeni render veya kaynak kodu değişikliği yapılmadı. V0.7 teknik kabulü kullanıcı onayına sunuldu; V0.8 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
+
+## V0.7 kullanıcı onayı
+Kullanıcı V0.7 teknik kabulünü onayladı. archive/v0.7, commit 6485e2764514b1e96ab870861ff2cc53679aa358.
+## V0.8 karakter ve nesne animasyonu
+src/engine/motion: quaternion rotasyon ve shortest-path SLERP, hiyerarşik iskelet/eklem, FK, analitik iki kemikli 3D IK ve pole hedefi, ağırlıklı poz karıştırma, zaman anahtar kareleri, döngü ve crossfade, idle/walk/run/wave hareket kütüphanesi, mevcut 3D geometriye rigid attachment. İki bağımsız model: prosedürel karakter ve hareketli hedef izleyen robot kolu. 112 eski + 28 yeni test, 4 sn / 120 kare tek kısa kabul renderı. Sınırlamalar: rigid parçalar, deformable weighted skinning, glTF animasyonu, eklem limitleri, ayak sabitleme/zemin teması, motion capture ve gerçekçi kas/yüz animasyonu yok. Yürüyüş/koşu yerinde prosedürel döngüdür; tam fiziksel lokomosyon değil. Sonuç bekleniyor, V0.9 başlamadı.

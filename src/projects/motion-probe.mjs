@@ -1,0 +1,23 @@
+import {validateProject} from '../engine/scene.mjs';
+import {loadModel} from '../engine/3d/loader.mjs';
+import {drawRasterModel} from '../engine/3d/raster.mjs';
+import {cameraState,projectWorld} from '../engine/3d/camera.mjs';
+import {skeleton,forwardKinematics,applyTwoBoneIK} from '../engine/motion/rig.mjs';
+import {sampleClip,crossfade,walk,run,idle,wave} from '../engine/motion/clips.mjs';
+import {bindModel} from '../engine/motion/binding.mjs';
+const joint=(id,parent,offset)=>({id,parent,offset});
+export const humanoid=skeleton([joint('hips',null,[0,1.36,0]),joint('spine','hips',[0,.35,0]),joint('head','spine',[0,.52,0]),...['L','R'].flatMap((s,i)=>{const x=i?.34:-.34;return [joint('shoulder'+s,'spine',[x,.28,0]),joint('elbow'+s,'shoulder'+s,[0,-.42,0]),joint('hip'+s,'hips',[x*.53,0,0]),joint('knee'+s,'hip'+s,[0,-.62,0]),joint('ankle'+s,'knee'+s,[0,-.62,0]) ]})]);
+export const armRig=skeleton([joint('base',null,[0,.22,0]),joint('elbow','base',[0,.88,0]),joint('tool','elbow',[0,.78,0])]);
+const model=loadModel({geometries:{pelvis:{kind:'box',args:[.46,.24,.28]},torso:{kind:'box',args:[.49,.58,.32]},head:{kind:'box',args:[.32,.32,.32]},upperArm:{kind:'box',args:[.17,.42,.18]},foreArm:{kind:'box',args:[.15,.37,.15]},thigh:{kind:'box',args:[.21,.62,.23]},shin:{kind:'box',args:[.18,.62,.2]},foot:{kind:'box',args:[.21,.13,.37]},ball:{kind:'sphere',args:[.115,12,8]},upperLink:{kind:'box',args:[.23,.88,.24]},lowerLink:{kind:'box',args:[.19,.78,.2]},base:{kind:'cylinder',args:[.39,.2,20]}},materials:{blue:{baseColor:'#4fa5db',metallic:.42,roughness:.37},gold:{baseColor:'#e5af58',metallic:.55,roughness:.28},dark:{baseColor:'#273d50',metallic:.35,roughness:.5},white:{baseColor:'#bcd6e9',metallic:.18,roughness:.42}},nodes:[]});
+const part=(id,joint,geometry,material,transform={})=>({id,joint,geometry,material,transform});
+const humanParts=[part('pelvis','hips','pelvis','dark'),part('torso','spine','torso','blue',{ty:.04}),part('head','head','head','white',{ty:.07}),...['L','R'].flatMap(s=>[part('arm'+s,'shoulder'+s,'upperArm','blue',{ty:-.21}),part('fore'+s,'elbow'+s,'foreArm','gold',{ty:-.185}),part('thigh'+s,'hip'+s,'thigh','blue',{ty:-.31}),part('shin'+s,'knee'+s,'shin','white',{ty:-.31}),part('foot'+s,'ankle'+s,'foot','dark',{ty:-.02,tz:.09}),part('joint'+s,'knee'+s,'ball','gold')])];
+const armParts=[part('link1','base','upperLink','blue',{ty:.44}),part('link2','elbow','lowerLink','gold',{ty:.39}),part('joint','elbow','ball','white'),part('tip','tool','ball','gold')];
+export function humanPose(t){if(t<1.25)return sampleClip(walk,t);if(t<1.8)return crossfade(humanoid,walk,run,t,t-1.25,(t-1.25)/.55);if(t<3.25)return sampleClip(run,t-1.25);return crossfade(humanoid,run,wave,t-1.25,t-3.25,(t-3.25)/.75)}
+export function targetAt(t){return [.72*Math.sin(t*2.6),1.17+.36*Math.cos(t*2.6),.18*Math.sin(t*1.8)]}
+export function armPose(t){return applyTwoBoneIK(armRig,{},'base','elbow','tool',targetAt(t),[1,.55,.8]).pose}
+const cam=cameraState({base:{px:4.1,py:2.45,pz:5.8,tx:0,ty:1.35,tz:0,fov:32}}),armCam=cameraState({base:{px:2.8,py:2,pz:6,tx:0,ty:.93,tz:0,fov:28}});
+const lights=[{type:'ambient',color:'#bad9ff',intensity:.48},{type:'directional',direction:[-1,2,2],color:'#fff1db',intensity:3.2},{type:'point',position:[3,2,4],color:'#73baff',intensity:8,range:9}];
+const opts={width:300,height:265,lights,environmentStrength:.7,shadows:false};
+export const motionProbe=validateProject({id:'MotionProbe',width:640,height:360,fps:30,durationInFrames:120,scenes:[{id:'motion-lab',start:0,end:120,background:'#0c1421',objects:[{id:'human',type:'motionPanel',base:{x:160,y:174},props:{kind:'human'}},{id:'arm',type:'motionPanel',base:{x:480,y:174},props:{kind:'arm'}}]}]});
+export const motionRenderers={motionPanel(ctx,p,e){const t=e.local/e.time.fps,h=p.kind==='human';ctx.fillStyle='#162335';ctx.fillRect(-155,-155,310,330);ctx.strokeStyle='#354d65';ctx.strokeRect(-155,-155,310,330);const posed=h?bindModel(model,humanoid,humanParts,humanPose(t)):bindModel(model,armRig,armParts,armPose(t));drawRasterModel(ctx,posed,e.local,{...opts,camera:h?cam:armCam});if(!h){const q=projectWorld(targetAt(t),armCam,opts.width,opts.height);if(q){ctx.strokeStyle='#7af5c8';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q[0]-opts.width/2,q[1]-opts.height/2,8,0,Math.PI*2);ctx.stroke()}}ctx.fillStyle='#d8eafa';ctx.font='600 13px Arial';ctx.textAlign='center';ctx.fillText(h?'01 / CHARACTER MOTION':'02 / TWO-BONE IK',0,-130);ctx.font='12px Arial';ctx.fillStyle='#9db8d0';ctx.fillText(h?(t<1.25?'WALK':t<1.8?'WALK → RUN':t<3.25?'RUN':'RUN → WAVE'):'TRACKING MOVING TARGET',0,151)}};
+export {model,humanParts,armParts};

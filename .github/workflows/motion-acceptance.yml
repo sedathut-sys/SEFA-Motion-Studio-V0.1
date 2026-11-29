@@ -1,0 +1,54 @@
+name: V0.8 Motion acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/motion-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: motion-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and regression tests
+        run: npm test
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Prepare verification tools
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Render motion laboratory
+        run: npm run render:motion-probe
+      - name: Verify output and preserved sources
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          p='out/motion-probe.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',120),v
+          assert abs(float(d['format']['duration'])-4)<.15
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          print('PASS: 120-frame H264 MP4 full decode')
+          PY
+          git diff --exit-code 6485e2764514b1e96ab870861ff2cc53679aa358 -- src/scene-v02.js scripts/score.py src/projects/son-filo.mjs src/projects/studio-probe.mjs src/projects/model-probe.mjs src/engine/3d src/engine/scene.mjs src/engine/objects.mjs src/projects/camera-probe.mjs src/projects/light-probe.mjs src/engine/fx src/projects/fx-probe.mjs
+          ffmpeg -v error -ss 1.0 -i out/motion-probe.mp4 -frames:v 1 out/motion-a.jpg
+          ffmpeg -v error -ss 2.8 -i out/motion-probe.mp4 -frames:v 1 out/motion-b.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v08-acceptance
+          path: out/
+          retention-days: 1
+          if-no-files-found: error

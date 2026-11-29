@@ -1,6 +1,6 @@
 {
   "name": "sefa-motion-studio",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "scripts": {
     "prestudio": "python3 scripts/score.py",
@@ -12,7 +12,8 @@
     "render:model-probe": "remotion render src/index.jsx ModelProbe out/model-probe.mp4 --codec=h264 --concurrency=2",
     "render:light-probe": "remotion render src/index.jsx LightProbe out/light-probe.mp4 --codec=h264 --concurrency=2",
     "render:camera-probe": "remotion render src/index.jsx CameraProbe out/camera-probe.mp4 --codec=h264 --concurrency=2",
-    "render:fx-probe": "remotion render src/index.jsx FxProbe out/fx-probe.mp4 --codec=h264 --concurrency=2"
+    "render:fx-probe": "remotion render src/index.jsx FxProbe out/fx-probe.mp4 --codec=h264 --concurrency=2",
+    "render:motion-probe": "remotion render src/index.jsx MotionProbe out/motion-probe.mp4 --codec=h264 --concurrency=2"
   },
   "dependencies": {
     "remotion": "4.0.504",
