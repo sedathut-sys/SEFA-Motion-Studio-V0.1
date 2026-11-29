@@ -95,5 +95,7 @@ Run `npm ci` then `node scripts/editor-server.mjs`, open http://127.0.0.1:4173. 
 
 V0.16 verified: 443/443 tests and nine real Chrome browser checks, actual editor screenshot and exact JSON save/load. First browser assertion failed due to ambiguous selector; fixed and rerun successful. See PROJE_DURUMU.md for limitations. V0.17 not started.
 
-## V0.17 — structured text and JSON commands (acceptance pending)
+## V0.17 — structured text and JSON commands (technical verification passed; user acceptance pending)
 Open the local editor and Commands dialog. Example: `oluştur; şablon=ürün; süre=6; biçim=dikey; motor=three` or `create; template=logo; seconds=4; title="HELLO"`. Text supports strict create template/edit key-value syntax; JSON version 1 supports template/campaign/trailer/social/blank creation and up to 40 editor operations. Validate and inspect plan before applying. Commands use existing engine/library validation, not AI or arbitrary natural language. `node scripts/command-build.mjs command.txt output.json [existing.json]`. Blender cache coverage required; actual pixel rendering remains a separate check. No dependencies added.
+
+V0.17 verified: 471/471 tests, 16 real browser checks, actual command panel and generated Three.js preview. Two initial browser failures corrected; final Actions succeeded. See PROJE_DURUMU.md for limitations. V0.18 not started.
