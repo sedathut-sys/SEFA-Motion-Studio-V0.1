@@ -55,5 +55,7 @@ CI: 234/234 tests, three real 720p stills. See PROJE_DURUMU.md for limitations a
 
 C verified: 253/253 tests; exact A–B dependency lock committed, npm ci. Cache schema v2 uses canonical input JSON + source frame, not evaluated floating-point matrices. Initial CI generated one real CPU PNG; recovery reused exact PNG and verified Remotion compositing without another Blender render. See PROJE_DURUMU.md.
 
-## V0.11.1 D — shared visual asset library (acceptance pending)
+## V0.11.1 D — shared visual asset library (technical verification passed; user acceptance pending)
 `node scripts/build-asset-library.mjs` builds original local JSON/GLB models, PNG PBR maps, scalar materials and Radiance HDRI with size/SHA-256/provenance manifest in `public/library`. `createAssetLibrary` and `resolveLibraryProject` verify local bytes and resolve references before common session preparation. `qualitySettings` defines preview/standard/cinematic presets; they are settings, not a speed or quality guarantee. Three.js optional resource hook loads PBR maps and HDRI PMREM; Legacy and Blender retain portable JSON + scalar PBR support. Explicit errors for unsupported GLB/file maps/HDRI in other backends. `npx remotion still src/asset-probe.jsx AssetQualityProbe out/asset-library.png --frame=12 --gl=swangle` tests the new path. Assets are original procedural fixtures, no external licensing claim. No video render in D.
+
+D verified: 277/277 tests, 14 committed local assets, one real 720p Three.js/Remotion still, exact dependency lock retained. See PROJE_DURUMU.md for scope, cache bug recovery and limitations.
