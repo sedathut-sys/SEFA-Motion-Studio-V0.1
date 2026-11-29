@@ -80,3 +80,8 @@ src/engine/fx: bağımsız deterministik yayıcı, sürekli/burst doğum, tohuml
 
 ## V0.7 kabul çalışması
 - Commit e47e8bc1f586d65dc8dbb863141a3c6c93cc92a5; Actions 46251523972. Birim ve regresyon test aşaması başarılı; Remotion kurulumu tamamlandı. Nihai 120 kare MP4 doğrulaması ve kullanıcı onayı bekleniyor.
+
+## V0.7 nihai teknik kabul — 29.11.2026
+- Actions 46251523972, commit e47e8bc1f586d65dc8dbb863141a3c6c93cc92a5: completed/success, 12/12 işlem adımı, 112/112 test (87 eski + 25 yeni), 0 hata, 120/120 kare, kaynak regresyonu ve MP4 tam decode başarılı.
+- Artifact 15306585192: ZIP 649982 bayt, SHA-256 0f66523ba6e960da61771504fadbbc7c868d22445081bfbad07441555ff5e061 yerel indirilen paketle eşleşti. Yerel ffprobe: H.264, 640×360, 30 FPS, 120 kare, 4.000 sn görüntü (4.053333 sn konteyner), 780685 bayt, AAC akışı; yerel ffmpeg -xerror tam decode başarılı. 1.0 ve 2.8 saniye JPEG görüntüleri açıldı: ateş/duman, kıvılcım/patlama, yağmur/kar, enerji panelleri görünür.
+- Sınırlamalar: ateş ve duman basit parlak/yarı saydam parçacık kümeleri, gerçek hacimsel akışkan değil; yalnız yatay zemin çarpışması, mesh ve parçacık-parçacık çarpışması yok; 3B kamera projeksiyonu test edildi, ortak 3D z-buffer örtülmesi yok. Dört panelli gerçek MP4 2B efekt çizimini doğrular. Profesyonel görsel kalite kabulü yapılmadı. Mevcut teknik kapsamı engelleyen önemli kusur saptanmadı; bu kontrolde yeni render veya kaynak kodu değişikliği yapılmadı. V0.7 teknik kabulü kullanıcı onayına sunuldu; V0.8 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
