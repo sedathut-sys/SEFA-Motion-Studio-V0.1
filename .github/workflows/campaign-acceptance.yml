@@ -1,0 +1,67 @@
+name: V0.13 campaign acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/campaign-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: Regression and campaign tests
+        run: npm test
+      - name: Preserve previous engines templates and assets
+        run: git diff --exit-code 311be38427ec5b3827c38e150ae76c7b4c36e256 -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/assets src/engine/render src/engine/templates src/index.jsx src/template-entry.jsx public/library tests/templates.test.mjs tests/production.test.mjs tests/selection.test.mjs tests/assets.test.mjs tests/render-backend.test.mjs tests/blender.test.mjs
+      - name: Compile two campaign variants and stereo scores
+        run: |
+          mkdir -p out
+          node --input-type=module -e "import {campaignRequests} from './src/projects/campaign-probe.mjs';import {writeFileSync} from 'node:fs';for(const [id,r] of Object.entries(campaignRequests))writeFileSync('out/'+id+'.json',JSON.stringify(r,null,2))"
+          node scripts/campaign-build.mjs out/AdWide.json out/wide
+          node scripts/campaign-build.mjs out/AdPortrait.json out/portrait
+      - name: Two actual stills from different brands and formats
+        run: |
+          W=$(node -e "const s=require('./out/wide/project.json').scenes.find(s=>s.id==='hero');console.log(Math.floor((s.start+s.end)/2))")
+          P=$(node -e "const s=require('./out/portrait/project.json').scenes.find(s=>s.id==='offer');console.log(Math.floor((s.start+s.end)/2))")
+          echo "CAMPAIGN_FRAMES $W $P"
+          npx remotion still src/campaign-entry.jsx AdWide out/wide.png --frame=$W --gl=swangle
+          npx remotion still src/campaign-entry.jsx AdPortrait out/portrait.png --frame=$P --gl=swangle
+      - name: Verify real images and audio files
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,zlib,wave,json
+          out=pathlib.Path('out')
+          result={}
+          for name,dim in [('wide',(1280,720)),('portrait',(720,1280))]:
+              b=(out/(name+'.png')).read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==dim and len(b)>10000
+              pos=8;data=b''
+              while pos<len(b):
+                  n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];v=b[pos+8:pos+8+n];c=struct.unpack_from('>I',b,pos+8+n)[0];assert zlib.crc32(t+v)&0xffffffff==c
+                  if t==b'IDAT':data+=v
+                  pos+=n+12
+              assert len(zlib.decompress(data))>dim[0]*dim[1]
+              wav=out/name/'audio.wav'
+              with wave.open(str(wav),'rb') as w:assert (w.getnchannels(),w.getframerate(),w.getnframes())==(2,48000,288000)
+              result[name]={'width':dim[0],'height':dim[1],'pngBytes':len(b),'pngSha256':hashlib.sha256(b).hexdigest(),'wavSha256':hashlib.sha256(wav.read_bytes()).hexdigest()}
+          (out/'verification.json').write_text(json.dumps(result,indent=2))
+          print('SEFA_AD_VERIFICATION '+json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.json') != ''
+        with:
+          name: studio-v013-campaign
+          path: out/
+          retention-days: 1

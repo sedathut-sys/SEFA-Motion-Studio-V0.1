@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {buildCampaign,prepareCampaign,saveCampaign} from '../src/engine/ads/engine.mjs';
+import {createAssetLibrary} from '../src/engine/assets/library.mjs';
+import {saveProject} from '../src/engine/timeline/project.mjs';
+import {timelineWav} from '../src/engine/timeline/audio.mjs';
+const [file,dir='out/campaign']=process.argv.slice(2);if(!file)throw Error('Usage: node scripts/campaign-build.mjs request.json [out-dir]');
+const r=JSON.parse(readFileSync(file,'utf8')),p=buildCampaign(r),lib=createAssetLibrary(JSON.parse(readFileSync('public/library/manifest.json')),s=>readFileSync(join('public/library',s)));
+const {decisions}=await prepareCampaign(r,{library:lib});mkdirSync(dir,{recursive:true});
+writeFileSync(join(dir,'request.json'),saveCampaign(r));writeFileSync(join(dir,'project.json'),saveProject(p));writeFileSync(join(dir,'plan.json'),JSON.stringify(decisions,null,2));writeFileSync(join(dir,'audio.wav'),timelineWav(p));
+console.log('SEFA_CAMPAIGN '+JSON.stringify({id:p.id,format:p.campaign.format,frames:p.durationInFrames,width:p.width,height:p.height,scenes:p.scenes.length,engines:decisions.map(x=>x.chosen),warnings:p.campaign.warnings}));
