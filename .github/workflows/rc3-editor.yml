@@ -1,0 +1,44 @@
+name: RC3-B advanced editor acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc3-editor.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locked dependencies and all regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve all prior tests and render engines
+        run: git diff --exit-code c6951c081cdf7972bd4ea344b6f02e8ae6c99112 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/editor/advanced.mjs' ':(exclude)src/engine/editor/state.mjs' ':(exclude)src/editor/app.mjs' ':(exclude)src/editor/audio-preview.mjs' ':(exclude)src/editor/timeline-drag.mjs' ':(exclude)tests/rc3-editor.test.mjs'
+      - name: Minimal real MP4 and MP3 input fixtures
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p out/input
+          ffmpeg -v error -f lavfi -i color=c=red:s=64x64:r=12:d=0.5 -f lavfi -i color=c=blue:s=64x64:r=12:d=0.5 -filter_complex '[0:v][1:v]concat=n=2:v=1:a=0' -c:v libx264 -pix_fmt yuv420p -threads 1 out/input/clip.mp4
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000:duration=1 -ac 2 -c:a libmp3lame out/input/tone.mp3
+      - name: Real Chrome pointer editing and WebAudio acceptance
+        run: |
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/rc3-editor-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-rc3-b-editor
+          path: out/
+          retention-days: 1

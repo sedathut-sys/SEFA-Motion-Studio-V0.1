@@ -1,3 +1,4 @@
+import {advancedTypes,advancedEdit} from './advanced.mjs';
 import {validateTimeline,saveProject,loadProject,editProject} from '../timeline/project.mjs';
 import {audioDuration} from '../assets/media.mjs';
 import {generateMusic} from '../audio/music.mjs';
@@ -41,7 +42,7 @@ export function editorEdit(p,op){
  case 'audio-mute':need(t).mute=!!op.value;break;
  case 'audio-gain':need(t).gain=op.value;break;
  case 'audio-range':{const c=need(t).clips.find(x=>x.id===op.clip);need(c);Object.assign(c,{start:op.start,end:op.end,sourceStart:op.sourceStart??0});break}
- default:fail('Unknown editor operation');
+ default:if(advancedTypes.includes(op.type))return loadProject(saveProject(advancedEdit(q,op)));fail('Unknown editor operation');
  }
  return loadProject(saveProject(q));
 }
