@@ -138,3 +138,5 @@ RC3-A verification: 581/581 tests, 6/6 actual Chrome checks, actual 1-second 720
 
 ## RC3-B advanced editor (verification pending)
 RC3-A accepted and archived. Frame-based pointer drag/trim, same-scene visual lane/audio lane moves, atomic undo, scene transition timing, asset management and WebAudio-clock preview through the shared timeline mixer. Existing render contract and three engines preserved. Actual MP3/H.264 MP4 and editor acceptance pending; no new production render planned. Long-media streaming/proxy/storage and public web deployment remain future RC4 work. 720p/1080p active; 4K video suspended. No new dependency or paid service.
+
+RC3-B verification: corrected Actions 46314000313 passed all 594 tests and 13 real Chrome checks (actual H.264 MP4/MP3 import, pointer drag/trim, cross-layer move, exact undo/redo, audio-clock preview, scene timing, portable reload and export job contract). Original failed fixture test retained. Artifact 15331265682 includes actual screenshot and project JSON. No new studio render. User acceptance pending; long media and RC4 web deployment remain future work.
