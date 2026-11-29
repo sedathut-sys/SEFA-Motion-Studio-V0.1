@@ -1,0 +1,63 @@
+name: V0.11.1 F production still acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/production-still.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: Regression and production integration tests
+        run: npm test
+      - name: Verify preserved sources
+        run: git diff --exit-code 87043c1632f93abbe18a28b65a23e78a2ab4010a -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/assets src/engine/render/session.mjs src/engine/render/three.mjs src/engine/render/blender.mjs src/engine/render/blender-packet.mjs src/engine/render/select.mjs public/library tests/assets.test.mjs tests/render-backend.test.mjs tests/blender.test.mjs tests/selection.test.mjs src/index.jsx
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v0111-c-recovered
+          path: prior-c
+          run-id: 46290536829
+          github-token: ${{ github.token }}
+      - name: Prepare production and verified offline source
+        run: node scripts/production-prepare.mjs
+      - name: Render three scene preview stills
+        run: |
+          for F in 24 48 84; do
+            npx remotion still src/production-probe.jsx ProductionAcceptance out/preview-$F.png --frame=$F --gl=swangle
+          done
+      - name: Verify preview files
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,zlib
+          for f in (24,48,84):
+              b=pathlib.Path(f'out/preview-{f}.png').read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(960,540) and len(b)>10000
+              pos=8;data=b''
+              while pos<len(b):
+                  n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];v=b[pos+8:pos+8+n];c=struct.unpack_from('>I',b,pos+8+n)[0];assert zlib.crc32(t+v)&0xffffffff==c
+                  if t==b'IDAT':data+=v
+                  pos+=n+12
+              assert len(zlib.decompress(data))>960*540
+              print('PREVIEW',f,len(b),hashlib.sha256(b).hexdigest())
+          PY
+          cp -r public/blender-cache out/blender-cache
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/preview-*.png') != ''
+        with:
+          name: studio-v0111-f-preview
+          path: out/
+          retention-days: 1
