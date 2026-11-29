@@ -64,3 +64,6 @@ Genel 3D motoruna yeni CPU raster yolu: piksel düzeyi z-buffer, near-plane clip
 Kullanıcı V0.5 teknik kabulünü onayladı. archive/v0.5, commit 1fa2bfef652729da142eb90194cd5753be03932f.
 ## V0.6 sinematik kamera motoru
 Dünya uzayında look-at kamera, perspektif/ortografik izdüşüm, FOV, zoom, roll, 3D hedef takibi (hiyerarşik model), yörünge, deterministik sarsıntı, anahtar kare, near/far kırpma, shot kesme ve iki görüntü arasında cross-dissolve, derinlik tamponu tabanlı yaklaşık odak bulanıklığı. V0.5 raster motoruna opsiyonel kamera entegre edildi; eski varsayılan yol korunur. Odak bulanıklığı yüzey içi komşuluk filtresidir; fiziksel lens/bokeh, hareket bulanıklığı, gelişmiş spline ve çarpışma önleme yok. 66 eski + 21 yeni test ve 3 sn 90 kare tek kısa MP4 kabulü planlandı; sonuç bekleniyor. V0.7 başlatılmadı.
+
+## V0.6 kabul çalışması
+- Commit 9b51e5e47053542c4dfb9e85f38d54d7d1e0d149; Actions 46250414392. Birim ve regresyon aşaması ile Remotion kurulumu başarılı; nihai MP4 doğrulaması ve kullanıcı onayı bekleniyor.
