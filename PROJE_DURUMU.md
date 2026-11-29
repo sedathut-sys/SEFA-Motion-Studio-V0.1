@@ -67,3 +67,8 @@ Dünya uzayında look-at kamera, perspektif/ortografik izdüşüm, FOV, zoom, ro
 
 ## V0.6 kabul çalışması
 - Commit 9b51e5e47053542c4dfb9e85f38d54d7d1e0d149; Actions 46250414392. Birim ve regresyon aşaması ile Remotion kurulumu başarılı; nihai MP4 doğrulaması ve kullanıcı onayı bekleniyor.
+
+## V0.6 nihai teknik kabul — 29.11.2026
+- Actions 46250414392, commit 9b51e5e47053542c4dfb9e85f38d54d7d1e0d149: completed/success, 12/12 işlem adımı, 87/87 test (66 eski + 21 yeni), 0 hata, 90/90 kare, kaynak regresyonu ve MP4 tam decode başarılı.
+- Artifact 15305722359: ZIP 178569 bayt, SHA-256 6ca51b75a444b7ae05c1bb190cd92f24f90bf2101092cb97e3d953941dc9bc17 yerel indirilen paketle eşleşti. Yerel ffprobe: H.264, 640×360, 30 FPS, 90 kare, 3.000 sn görüntü (3.050667 sn konteyner), 286316 bayt, AAC akışı. Yerel ffmpeg tam decode başarılı. İki gerçek JPEG açılıp incelendi; perspektif ve ortografik kadraj farkı görünür. Kaynak testleri hedef takibi, yörünge, FOV/zoom, sarsıntı, near/far clipping, odak filtresi, dissolve ve gerçek raster entegrasyonunu kapsar.
+- Görsel sınırlamalar: 360×184 iç raster, düşük detay ve köşeli yüzeyler, ilk örnekte ön sütun ana nesneyi kısmen örtüyor; profesyonel görsel kabul iddiası yok. Alan derinliği yaklaşık yüzey içi filtre, fiziksel lens/bokeh değil. Kamera testini engelleyen önemli kusur saptanmadı; yeni render veya kod düzeltmesi yapılmadı. V0.6 teknik kabulü kullanıcı onayına sunuldu. V0.7 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
