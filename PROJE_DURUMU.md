@@ -32,3 +32,9 @@ Bağımsız zamanlama, keyframe animasyonu, kamera, ışık, nesne kayıt sistem
 ## V0.3 teknik kabul kayıtları
 - İlk çalışma 46248405680: Node motor testleri 19/19, StudioProbe 90/90 kare render ve Son Filo 180. kare PNG başarılı. Son doğrulama ffprobe eksikliği nedeniyle başarısız; çıktı yüklenmedi.
 - Düzeltme 17f8d099ffc36fdf3ad9028ead3ba639a6c177c7: ffmpeg/ffprobe yoksa kurulum; tam Git geçmişiyle regresyon denetimi. Yeni çalışma 46248472713; nihai teknik kabul ve dosya teslimi tamamlanmadan başarılı sayılmaz.
+
+## V0.3 nihai teknik kabul — 29.11.2026
+- Actions 46248472713 (commit 17f8d099ffc36fdf3ad9028ead3ba639a6c177c7): success, 11/11 adım, 19/19 Node testi, 0 hata; gerçek 90 kare StudioProbe ve Son Filo 180. kare üretildi.
+- Artifact 15304764009: 890903 bayt ZIP; SHA-256 457f996be3c80ff6c3cb98b58489a90162a5361f464e5e01526850695869f29f yerel indirilen paketle eşleşti.
+- Yerel ffprobe/ffmpeg: StudioProbe H.264, 640x360, 30 FPS, 90 kare, 3.050667 sn konteyner süresi (3 sn video), 284819 bayt, sessiz AAC akışı; tam decode başarılı. İki gerçek JPG ve 1280x720 Son Filo PNG açıldı. V0.2 6. saniye JPEG ile V0.3 PNG ortalama mutlak RGB piksel farkı yaklaşık 1.2/255 (sıkıştırma farkları dahil; birebir eşitlik iddiası yok). V0.2 sahne ve ses kaynakları SHA eşleşti.
+- Teknik hedefler mevcut kapsamda karşılandı; nihai kullanıcı onayı bekleniyor. V0.4 başlatılmadı. Mevcut kamera/ışık/nesne modülleri temel 2D yapı; Son Filo adaptörü içeride eski 3D çiziciyi kullanıyor. Tam 20 sn regresyonu değil, tek kare kontrol edildi. Ücretli API, Codex, diğer proje değişikliği ve bu kabul kontrolünde yeni render yok.
