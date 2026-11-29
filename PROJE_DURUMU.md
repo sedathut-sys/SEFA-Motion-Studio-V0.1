@@ -90,3 +90,6 @@ src/engine/fx: bağımsız deterministik yayıcı, sürekli/burst doğum, tohuml
 Kullanıcı V0.7 teknik kabulünü onayladı. archive/v0.7, commit 6485e2764514b1e96ab870861ff2cc53679aa358.
 ## V0.8 karakter ve nesne animasyonu
 src/engine/motion: quaternion rotasyon ve shortest-path SLERP, hiyerarşik iskelet/eklem, FK, analitik iki kemikli 3D IK ve pole hedefi, ağırlıklı poz karıştırma, zaman anahtar kareleri, döngü ve crossfade, idle/walk/run/wave hareket kütüphanesi, mevcut 3D geometriye rigid attachment. İki bağımsız model: prosedürel karakter ve hareketli hedef izleyen robot kolu. 112 eski + 28 yeni test, 4 sn / 120 kare tek kısa kabul renderı. Sınırlamalar: rigid parçalar, deformable weighted skinning, glTF animasyonu, eklem limitleri, ayak sabitleme/zemin teması, motion capture ve gerçekçi kas/yüz animasyonu yok. Yürüyüş/koşu yerinde prosedürel döngüdür; tam fiziksel lokomosyon değil. Sonuç bekleniyor, V0.9 başlamadı.
+
+## V0.8 kabul çalışması
+- Commit a079e610519c23203bee24b2e4915c9af3073bf1; Actions 46252298308. Birim ve regresyon test aşaması başarılı; Remotion kurulumu tamamlandı. Nihai 120 kare MP4 doğrulaması ve kullanıcı onayı bekleniyor.
