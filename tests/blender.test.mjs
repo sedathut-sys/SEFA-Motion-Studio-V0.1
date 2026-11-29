@@ -1,0 +1,27 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {canonical,buildBlenderPacket,blenderRequests,BLENDER_VERSION} from '../src/engine/render/blender-packet.mjs';
+import {createBlenderBackend,packetKey,sha256Bytes} from '../src/engine/render/blender.mjs';
+import {blenderProbe} from '../src/projects/blender-probe.mjs';
+import {createRenderSession} from '../src/engine/render/session.mjs';
+import {qualityProbe} from '../src/projects/render-probe.mjs';
+import {saveProject,loadProject} from '../src/engine/timeline/project.mjs';
+const p=()=>blenderProbe(),props=()=>p().assets.model.props;
+const packet=(f=12)=>buildBlenderPacket(props(),f);
+test('canonical JSON key ordering',()=>assert.equal(canonical({b:1,a:[2]}),'{"a":[2],"b":1}'));
+test('same content key is deterministic',async()=>assert.equal(await packetKey(packet()),await packetKey(packet())));
+test('camera or object frame changes cache key',async()=>assert.notEqual(await packetKey(packet(12)),await packetKey(packet(13))));
+test('packet resolves old model and material nodes',()=>{const v=packet();assert.equal(v.nodes.length,6);assert.equal(v.geometry.orb.kind,'sphere');assert.equal(v.materials.chrome.metallic,.94);assert.equal(v.width,1280);assert.equal(v.height,720);assert.equal(v.blenderVersion,BLENDER_VERSION)});
+test('packet camera uses evaluated orbit and basis',()=>{const v=packet();assert.equal(v.camera.type,'perspective');assert.equal(v.camera.right.length,3);assert.notDeepEqual(v.camera.position,packet(0).camera.position)});
+test('orthographic camera and point light pass',()=>{let a=props();a.camera={type:'orthographic',base:{orthoHeight:6,zoom:2}};a.render.lights.push({type:'point',position:[1,2,3],intensity:2});const b=buildBlenderPacket(a,12);assert.equal(b.camera.orthoHeight,6);assert.deepEqual(b.lights.at(-1).position,[1,2,3])});
+test('invalid resolution rejected',()=>{let a=props();a.render.width=0;assert.throws(()=>buildBlenderPacket(a,0))});
+test('invalid samples rejected',()=>{let a=props();a.render.blender.samples=257;assert.throws(()=>buildBlenderPacket(a,0))});
+test('GLB limitation fails explicitly',()=>assert.throws(()=>buildBlenderPacket({glbBase64:'a'},0),/GLB/));
+test('timeline requests deduplicate and ignore other backends',()=>{assert.equal(blenderRequests(p(),[12,12,13]).length,2);assert.equal(blenderRequests(qualityProbe('legacy'),[12]).length,0)});
+test('clip trim source frame is respected',()=>{let a=p();a.scenes[0].layers[0].clips[0].sourceStart=5;assert.equal(blenderRequests(a,[12])[0].source,17)});
+test('transition collects both overlapping sources',()=>{let a=p();a.durationInFrames=70;a.scenes[0].end=40;a.scenes[0].layers[0].clips[0].end=40;a.scenes.push({id:'next',start:30,end:70,transition:{type:'dissolve',frames:10},layers:[{id:'l',clips:[{id:'c',asset:'model',start:0,end:40,base:{x:640,y:360}}]}]});assert.deepEqual(blenderRequests(a,[35]).map(x=>x.source).sort((a,b)=>a-b),[5,35])});
+test('Blender selection roundtrip and missing adapter reject',()=>{assert.equal(loadProject(saveProject(p())).renderBackend,'blender');assert.throws(()=>createRenderSession(p()),/Unavailable/)});
+async function fixture(){const bytes=new Uint8Array([1,2,3]),key=await packetKey(packet()),sha256=await sha256Bytes(bytes),entry={key,source:12,file:key+'.png',sha256};return {bytes,manifest:{schemaVersion:1,blenderVersion:BLENDER_VERSION,entries:[entry]}}}
+test('cached image adapter draws exact source and disposes',async()=>{const {bytes,manifest}=await fixture();let closed=0,drawn=0;const b=createBlenderBackend(manifest,{readBytes:async()=>bytes,decodeImage:async()=>({width:1280,height:720,close(){closed++}})}),a=props();await b.prepare(a);b.draw({drawImage(im,x,y){assert.equal(x,-640);assert.equal(y,-360);drawn++}},a,{local:12});assert.equal(drawn,1);assert.throws(()=>b.draw({},a,{local:13}),/Missing/);b.dispose();b.dispose();assert.equal(closed,1)});
+test('corrupt cache rejects before decoding',async()=>{const {manifest}=await fixture(),b=createBlenderBackend(manifest,{readBytes:async()=>new Uint8Array([0]),decodeImage:()=>{throw Error('should not decode')}});await assert.rejects(b.prepare(props()),/hash mismatch/)});
+test('cache path traversal rejected',async()=>{const {manifest}=await fixture();manifest.entries[0].file='../a.png';assert.throws(()=>createBlenderBackend(manifest))});
+test('wrong PNG dimensions rejected',async()=>{const {manifest,bytes}=await fixture();const b=createBlenderBackend(manifest,{readBytes:async()=>bytes,decodeImage:async()=>({width:1,height:1})});await assert.rejects(b.prepare(props()),/size mismatch/)});
