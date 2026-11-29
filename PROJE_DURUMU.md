@@ -103,3 +103,6 @@ src/engine/motion: quaternion rotasyon ve shortest-path SLERP, hiyerarşik iskel
 Kullanıcı V0.8 teknik kabulünü onayladı. archive/v0.8, commit 75d590515b310d9415c549f34a9fe3b536f34194.
 ## V0.9 ses motoru
 src/engine/audio: bağımsız örnek tabanlı sentez, özgün prosedürel nota/müzik üretimi, 7 efekt (kick/snare/hat/impact/whoosh/chime/riser), çoklu track stereo miksaj, pan, gain otomasyonu, mute/solo, fade ve eşit güçlü track crossfade, peak normalizasyon, PCM WAV, enerji penceresi ve onset/tempo tahmini, beat-grid ile kare senkronu. 5 kanallı (track) 4 sn özgün ses ve ritim görselleştirme; çıkış stereo, bağımsız fiziksel çok kanallı surround değil. Tempo tahmini basit enerji farkı, müzikte yarım/çift tempo ve hatalı onset mümkün; görsel senkronizasyon üretilen müziğin bilinen beat-grid'iyle çalışır, dış ses analizinden otomatik değil. Dış ses dosyası içe alma, EQ, kompresör, LUFS, gerçek enstrüman örnekleri ve gerçek zamanlı DAW yok. 140 eski + 28 yeni test, 120 kare tek kısa kabul renderı planlandı. Sonuç bekleniyor; V0.10 başlamadı.
+
+## V0.9 kabul çalışması
+- Commit 303689b2b9b5ada363ba52f80b264fbd900bb425; Actions 46253393858. Birim ve regresyon test aşaması başarılı, Remotion kurulumu tamamlandı. Nihai sesli 120 kare MP4, AAC ses ve görüntü-ses senkronu doğrulaması bekleniyor. V0.10 başlamadı.
