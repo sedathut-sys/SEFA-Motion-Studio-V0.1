@@ -368,3 +368,25 @@ RC2-B kullanıcı teknik kabulü; archive/v1.0-rc2-b = 09a60dfc6c3cca1a530f74c76
 
 ## RC2-C onayı / RC3-A geliştirme — 30.11.2026
 RC2-C teknik kabulü mevcut görsel sınırlamalarla kullanıcı tarafından onaylandı; archive/v1.0-rc2-c = 9ae828f1b7d5a8b76e15bc8202ac46a86c0725bc, GitHub compare identical. RC3-A yerel tarayıcıda imza ve uzantı kontrolü ile PNG/JPEG/WebP, MP4/WebM ve WAV/MP3/Ogg çözümleme; tarayıcı codec desteğine bağlı. Taşınabilir JSON içinde RGBA base64 ve stereo 48 kHz PCM, timeline/ortak kompozit/ses miksine entegre. Video yalnız görüntü, ses ayrı aktarılır. Teknik ilk sınırlar: 32 MiB girdi, 8 MiB varlık, 16 MiB toplam normalize medya, 8.294.400 kaynak piksel, 2.073.600 resim pikseli, 12 FPS / 10 sn video (bütçeye göre küçültme), 30 sn ses. Bunlar kullanıcı video süresi kısıtlaması değil; akış tabanlı uzun/yüksek çözünürlüklü medya, decoder izolasyonu ve canlı ses önizleme henüz yok. Tarayıcı çözümleme sırasında geçici bellek bu sınırları aşabilir. 569 eski test ve lock korunacak; gerçek Chrome + 1 sn 720p sesli MP4 kabulü bekleniyor. 4K video ve ilgili çalışmalar beklemede, 720p/1080p aktif. RC3-B başlamadı, V1.0 yayımlanmadı.
+
+## Kullanıcı kararı — Web arayüzü ve dağıtım — 30.11.2026
+Bu bölüm güncel ve bağlayıcı dağıtım kararıdır; önceki yerel kullanım anlatımları geliştirme/test yöntemi olarak korunur, nihai kullanım hedefi olarak değil. Mevcut RC3-A geliştirme ve kabul süreci kesintiye uğratılmaz; yeni aşama kullanıcı onayı olmadan başlatılmaz.
+
+### Nihai ürün ve mimari
+- SEFA Motion Studio, bilgisayara zorunlu program kurulumu gerektirmeyen, bir web adresinden erişilen profesyonel tarayıcı tabanlı video üretim stüdyosu olacaktır. Mevcut görsel editör bu hedefe uygun geliştirilecek; Türkçe komut sistemi ve görsel düzenleme paneli korunacak/geliştirilecek.
+- GitHub tek yetkili kaynak kodu, geliştirme, sürümleme ve test merkezi olarak kalır. GitHub Actions kullanım şartlarına uyulur; Actions nihai kullanıcı render hizmeti olarak tasarlanmaz ve nihai render altyapısı yalnızca Actions'a bağımlı olmaz.
+- Web istemcisi ile render altyapısı bağımsız, modüler bileşenler olarak tasarlanır. Ortak proje şeması, timeline, varlık yönetimi ve render iş tanımı üzerinden iletişim kurulur. Legacy, Three.js, Blender Cycles ve önceki tüm özellikler/regresyon testleri korunur; web dağıtımı için motorlar yeniden yazılmaz. Mevcut loopback editör sunucusu doğrudan internete açılmaz.
+- Web üzerinden harici resim, video ve MP3 dahil ses yükleme, proje düzenleme, önizleme, proje saklama/yükleme ve gerçek MP4 indirme desteklenecektir. Hedef kullanım kısa reklam filmleri, sosyal medya videoları ve YouTube müzik klipleri dahil genel amaçlı üretimdir.
+- 720p ve 1080p aktiftir; yalnızca 4K video üretimi ve ilgili çalışmalar beklemededir. Video süresine yapay kullanıcı kısıtlaması konulmaz. Mevcut teknik kaynak/süre sınırları ayrı mühendislik konusu olup, uzun medya için akış tabanlı işleme ve kaynak bütçesine dayalı yönetim hedeflenir.
+- Ücretli sunucu, API, depolama veya başka ücretli hizmet açık kullanıcı onayı olmadan kullanılmaz. Barındırma sağlayıcısı, web adresi/alan adı, render işçisi ve depolama seçimi henüz yapılmamıştır; ücretsiz seçeneklerin gerçek kapasitesi, sürekliliği ve kullanım koşulları doğrulanmadan üretim hizmeti garantisi verilmez.
+
+### Güncellenen geliştirme yol haritası
+| Aşama | Web hedefi ile uyumlu kapsam |
+|---|---|
+| RC3-A (mevcut) | Harici medya aktarımı ve güvenli, taşınabilir varlık yönetimi; mevcut kabul süreci aynen sürer. Web dağıtımı başlatılmaz. |
+| RC3-B | Profesyonel web arayüzüne uygun modüler görsel editör, gelişmiş timeline, medya zamanlaması ve canlı sesli önizleme. Render iş arayüzü istemciden ayrılmaya elverişli tasarlanır. |
+| RC3-C | Türkçe/İngilizce doğal dil ve doğrulanabilir proje komutları; web editörüyle ortak komut/proje sözleşmesi, ücretli API zorunluluğu yok. |
+| RC4 | Gerçek üretim ve kararlılık kabulüne ek olarak web dağıtım mimarisi ve uygun barındırma seçimi: web istemcisi, güvenli yükleme/depolama, ayrı render işçisi/kuyruğu, iş durumu ve MP4 indirme; erişim kontrolü, kaynak kotaları, zaman aşımı, temizlik ve uzun medya/iş güvenliği. Gerçek web adresinden kurulum gerektirmeyen uçtan uca 720p/1080p üretim doğrulaması hedeflenir. Ücretli seçenekler için önceden açık onay gerekir. |
+| V1.0 | Kritik üretim, güvenlik, görsel kalite ve web dağıtım kabulü tamamlandıktan sonra yalnızca açık kullanıcı onayıyla yayımlanır. |
+
+Web dağıtımının fiilî uygulaması RC4 kapsamında planlanır; RC3-A/B/C sırası ve ayrı teknik kabul/onay kapıları değişmez. Bu karar yalnız yol haritası ve belge güncellemesidir; dağıtım, sunucu kiralama, yeni render, yeni CI veya RC3-B başlatma emri değildir.
