@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {canonical,buildBlenderPacket,blenderRequests,BLENDER_VERSION} from '../src/engine/render/blender-packet.mjs';
-import {createBlenderBackend,packetKey,sha256Bytes} from '../src/engine/render/blender.mjs';
+import {createBlenderBackend,packetKey,requestKey,sha256Bytes} from '../src/engine/render/blender.mjs';
 import {blenderProbe} from '../src/projects/blender-probe.mjs';
 import {createRenderSession} from '../src/engine/render/session.mjs';
 import {qualityProbe} from '../src/projects/render-probe.mjs';
@@ -20,8 +20,11 @@ test('timeline requests deduplicate and ignore other backends',()=>{assert.equal
 test('clip trim source frame is respected',()=>{let a=p();a.scenes[0].layers[0].clips[0].sourceStart=5;assert.equal(blenderRequests(a,[12])[0].source,17)});
 test('transition collects both overlapping sources',()=>{let a=p();a.durationInFrames=70;a.scenes[0].end=40;a.scenes[0].layers[0].clips[0].end=40;a.scenes.push({id:'next',start:30,end:70,transition:{type:'dissolve',frames:10},layers:[{id:'l',clips:[{id:'c',asset:'model',start:0,end:40,base:{x:640,y:360}}]}]});assert.deepEqual(blenderRequests(a,[35]).map(x=>x.source).sort((a,b)=>a-b),[5,35])});
 test('Blender selection roundtrip and missing adapter reject',()=>{assert.equal(loadProject(saveProject(p())).renderBackend,'blender');assert.throws(()=>createRenderSession(p()),/Unavailable/)});
-async function fixture(){const bytes=new Uint8Array([1,2,3]),key=await packetKey(packet()),sha256=await sha256Bytes(bytes),entry={key,source:12,file:key+'.png',sha256};return {bytes,manifest:{schemaVersion:1,blenderVersion:BLENDER_VERSION,entries:[entry]}}}
+async function fixture(){const bytes=new Uint8Array([1,2,3]),key=await requestKey(props(),12),sha256=await sha256Bytes(bytes),entry={key,source:12,file:key+'.png',sha256};return {bytes,manifest:{schemaVersion:2,blenderVersion:BLENDER_VERSION,entries:[entry]}}}
 test('cached image adapter draws exact source and disposes',async()=>{const {bytes,manifest}=await fixture();let closed=0,drawn=0;const b=createBlenderBackend(manifest,{readBytes:async()=>bytes,decodeImage:async()=>({width:1280,height:720,close(){closed++}})}),a=props();await b.prepare(a);b.draw({drawImage(im,x,y){assert.equal(x,-640);assert.equal(y,-360);drawn++}},a,{local:12});assert.equal(drawn,1);assert.throws(()=>b.draw({},a,{local:13}),/Missing/);b.dispose();b.dispose();assert.equal(closed,1)});
 test('corrupt cache rejects before decoding',async()=>{const {manifest}=await fixture(),b=createBlenderBackend(manifest,{readBytes:async()=>new Uint8Array([0]),decodeImage:()=>{throw Error('should not decode')}});await assert.rejects(b.prepare(props()),/hash mismatch/)});
 test('cache path traversal rejected',async()=>{const {manifest}=await fixture();manifest.entries[0].file='../a.png';assert.throws(()=>createBlenderBackend(manifest))});
 test('wrong PNG dimensions rejected',async()=>{const {manifest,bytes}=await fixture();const b=createBlenderBackend(manifest,{readBytes:async()=>bytes,decodeImage:async()=>({width:1,height:1})});await assert.rejects(b.prepare(props()),/size mismatch/)});
+
+test('request key uses exact project inputs independent of evaluated floating point',async()=>{const a=props(),b=JSON.parse(JSON.stringify(a));assert.equal(await requestKey(a,12),await requestKey(b,12));assert.notEqual(await requestKey(a,12),await requestKey(a,13));b.camera.base.radius+=.1;assert.notEqual(await requestKey(a,12),await requestKey(b,12))});
+test('unused Blender asset does not prevent requested frame composition',async()=>{const {bytes,manifest}=await fixture();let a=props();a.camera={base:{pz:5}};const b=createBlenderBackend(manifest,{readBytes:async()=>bytes,decodeImage:async()=>({width:1280,height:720})});await b.prepare(a);assert.throws(()=>b.draw({},a,{local:12}),/Missing cached/)});

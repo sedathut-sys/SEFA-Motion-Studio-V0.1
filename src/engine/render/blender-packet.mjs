@@ -36,3 +36,6 @@ export function blenderRequests(project,frames){
  }
  return [...result.values()];
 }
+
+// Hash original validated JSON inputs, not runtime-dependent trigonometric results.
+export function requestIdentity(props,source){if(!Number.isInteger(source)||source<0)throw Error('Invalid source frame');return canonical({schemaVersion:2,blenderVersion:BLENDER_VERSION,source,props})}

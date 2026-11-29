@@ -1,0 +1,65 @@
+name: V0.11.1 C cached frame recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/blender-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: All regression and cache tests
+        run: npm test
+      - name: Check preserved engines
+        run: git diff --exit-code 229e2f2d63462337b1225f3e8fd383a1ebe98b63 -- src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/render/session.mjs src/engine/render/three.mjs src/projects/render-probe.mjs src/render-probe.jsx src/index.jsx tests/render-backend.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v0111-c-stills
+          path: prior
+          run-id: 46290302044
+          github-token: ${{ github.token }}
+      - name: Verify provenance and reuse original Cycles PNG
+        run: |
+          mkdir -p out
+          node --input-type=module -e "import {blenderProbe} from './src/projects/blender-probe.mjs';import {saveProject} from './src/engine/timeline/project.mjs';import {writeFileSync} from 'node:fs';writeFileSync('out/blender-project.json',saveProject(blenderProbe()))"
+          node scripts/blender-recover-frame.mjs prior out/blender-project.json
+          BLENDER_BIN=/does-not-exist node scripts/blender-render.mjs out/blender-project.json 12
+          cp public/blender-cache/manifest.json out/manifest.json
+          node --input-type=module -e "import {readFileSync,copyFileSync} from 'node:fs';let e=JSON.parse(readFileSync('out/manifest.json')).entries[0];copyFileSync('public/blender-cache/'+e.file,'out/cycles-source.png');copyFileSync('public/blender-cache/'+e.key+'.packet.json','out/blender-packet.json')"
+      - name: Composite cached frame via Remotion
+        run: npx remotion still src/blender-probe.jsx BlenderRenderProbe out/blender.png --frame=12 --gl=swangle
+      - name: Verify PNG dimensions and cache digest
+        run: |
+          python3 - <<'PY'
+          import struct,hashlib,pathlib,json,zlib
+          for name in ('cycles-source','blender'):
+              b=pathlib.Path('out/'+name+'.png').read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(1280,720)
+              assert len(b)>10000
+              pos=8;data=b''
+              while pos<len(b):
+                  n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];chunk=b[pos+8:pos+8+n];crc=struct.unpack_from('>I',b,pos+8+n)[0]
+                  assert zlib.crc32(t+chunk)&0xffffffff==crc
+                  if t==b'IDAT':data+=chunk
+                  pos+=n+12
+              assert len(zlib.decompress(data))>1280*720
+              digest=hashlib.sha256(b).hexdigest();print(name,len(b),digest)
+              if name=='cycles-source':assert digest==json.loads(pathlib.Path('out/manifest.json').read_text())['entries'][0]['sha256']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.png') != ''
+        with:
+          name: studio-v0111-c-recovered
+          path: out/
+          retention-days: 1
