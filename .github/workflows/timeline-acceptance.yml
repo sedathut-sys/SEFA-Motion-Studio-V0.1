@@ -1,0 +1,77 @@
+name: V0.11 Timeline acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/timeline-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: timeline-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and regression tests
+        run: npm test
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Render timeline laboratory
+        run: npm run render:timeline-probe
+      - name: Prepare verification tools
+        timeout-minutes: 2
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            npm install --prefix "$RUNNER_TEMP/sefa-tools" --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @ffmpeg-installer/linux-x64@4.1.0 @ffprobe-installer/linux-x64@5.1.0
+            mkdir -p "$RUNNER_TEMP/sefa-bin"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" "$RUNNER_TEMP/sefa-bin/ffmpeg"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffprobe-installer/linux-x64/ffprobe" "$RUNNER_TEMP/sefa-bin/ffprobe"
+            echo "$RUNNER_TEMP/sefa-bin" >> "$GITHUB_PATH"
+          fi
+      - name: Mux timeline audio without re-render
+        run: node scripts/sync-audio.mjs out/timeline-probe-raw.mp4 out/timeline.wav out/timeline-probe.mp4
+      - name: Verify output and preserved sources
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, array, math, wave
+          p='out/timeline-probe.mp4'
+          def ff(*args): return subprocess.check_output(['ffmpeg','-v','error',*args])
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          a=next(s for s in d['streams'] if s['codec_type']=='audio')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',120),v
+          assert (a['codec_name'],int(a['channels']),int(a['sample_rate']))==('aac',2,48000),a
+          assert all(abs(float(s['duration'])-4)<.01 and abs(float(s['start_time']))<.001 for s in (v,a))
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          h=lambda f:ff('-i',f,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-')
+          assert h(p)==h('out/timeline-probe-raw.mp4')
+          with wave.open('out/timeline.wav','rb') as f:
+              x=array.array('h',f.readframes(f.getnframes()))
+          y=array.array('f',ff('-i',p,'-map','0:a:0','-f','f32le','-'))
+          cor=[]
+          for c in (0,1):
+              u=x[c::2]; z=y[c:len(x):2]
+              r=sum(i*j for i,j in zip(u,z))/math.sqrt(sum(i*i for i in u)*sum(j*j for j in z))
+              assert r>.95 and max(map(abs,z))<1,r
+              cor.append(r)
+          print('PASS: 120 frames, stereo AAC aligned, correlations',cor)
+          PY
+          git diff --exit-code 933eabad59c903eed58192b57d8bff91d13ac7e5 -- src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/scene.mjs src/engine/objects.mjs src/projects/son-filo.mjs src/projects/type-probe.mjs scripts/sync-audio.mjs
+          ffmpeg -v error -ss 1.2 -i out/timeline-probe.mp4 -frames:v 1 out/timeline-intro.jpg
+          ffmpeg -v error -ss 2.0 -i out/timeline-probe.mp4 -frames:v 1 out/timeline-transition.jpg
+          ffmpeg -v error -ss 3.5 -i out/timeline-probe.mp4 -frames:v 1 out/timeline-outro.jpg
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/timeline-probe-raw.mp4') != ''
+        with:
+          name: studio-v011-acceptance
+          path: out/
+          retention-days: 1
+          if-no-files-found: error

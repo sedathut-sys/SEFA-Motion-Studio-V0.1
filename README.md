@@ -41,3 +41,6 @@ Remotion ham MP4 üretiminden sonra `node scripts/sync-audio.mjs out/audio-probe
 
 ## V0.10
 `npm test`, `npm run render:type-probe`. `src/engine/type`: `layoutText`, `textMotion`, `glyphState`, `drawKineticText`, `drawLogo`, `extrudeMask`, `textMesh`, `textModel`. Harf/kelime animasyonları, vektör logo ve gerçek maskeden 3D extrusion. Karmaşık script shaping, font outline/bevel ve SVG import yok.
+
+## V0.11
+`npm test`, `npm run render:timeline-probe`, `node scripts/sync-audio.mjs out/timeline-probe-raw.mp4 out/timeline.wav out/timeline-probe.mp4`. `src/engine/timeline`: versioned JSON, immutable edits, scenes/overlap, clip/source frames, ordered visual layers and audio tracks. Raster images and predecoded frame sequences, not direct external MP4 decoding. GUI later. All previous compositions retained.

@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.10
+# SEFA Motion Studio — V0.11
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -126,3 +126,8 @@ src/engine/type: Unicode grapheme segmentasyonu, kelime grupları, hizalama, sat
 ## V0.10 nihai teknik kabul — 29.11.2026
 - Actions 46255615170, commit 5249255a81f077106cf6fcea5a013ffc0e2d7ada: completed/success, 12/12 işlem adımı, 191/191 test (168 eski + 23 yeni), 0 hata, 120/120 kare, önceki kaynak regresyonu ve MP4 tam decode başarılı. Artifact 15308300694, ZIP 143723 bayt, SHA-256 eda3e0cbc20c83bdf226a722b1f0c6c6fb86d6d7f495b7ef5eaca821f1333fea yerel paketle eşleşti; ZIP bütünlüğü başarılı.
 - Yerel ffprobe/ffmpeg: H.264, 640×360, 30 FPS, 120 kare, 4.000 sn video (4.053333 sn konteyner), 285199 bayt; stereo AAC sessiz (PCM peak 0), sesli test değil; tam decode başarılı. Üç orijinal JPEG incelendi (1.1, 2.4, 3.9 sn); 3.1 sn logo geçiş karesi mevcut MP4'ten çıkarıldı (yeni render değil). Türkçe metin, 3D ekstrüzyon ve logo açılışı görünür. Sınırlamalar: düşük çözünürlüklü 3D maske kenarları köşeli, yazı küçük ve sade; logo shine şeridi bazı karelerde şekil dışına taşar (Canvas source-atop opak arka plan üzerinde), glow kırpılabilir. Karmaşık shaping/kerning, Bézier outline/bevel ve SVG import yok. Bu görsel kusurlar açık iyileştirme kalemidir, profesyonel kalite kabulü değil; kapsam içi temel motor teknik testleri başarılı. Tek kısa render, ek görüntü renderı yok. V0.10 teknik kabulü kullanıcı onayına sunuldu; V0.11 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
+
+## V0.10 kullanıcı onayı
+V0.10 teknik kabulü mevcut görsel sınırlamalarla onaylandı. archive/v0.10, commit 933eabad59c903eed58192b57d8bff91d13ac7e5.
+## V0.11 ortak timeline ve sahne sistemi
+Versiyonlu JSON proje şeması; sahne örtüşmeleri, cut/dissolve/wipe, sıralı görsel katmanlar, klip ekleme/silme/taşıma/kırpma, nesne parametreleri ve anahtar kare düzenleme, görünürlük, kaynak zamanı, ses track ve klip gain/fade/mute/solo, örnek hassasiyetinde miks, JSON save/load. 2D, 3D model/malzeme/ışık/kamera, rigid rig, FX, tipografi/logo ortak renderer registry ile bağlandı. Görüntü varlıkları RGBA piksel ve önceden çözülmüş kare dizisi; dış MP4 decoder/dosya seçici, ses import, görsel timeline GUI, undo/redo henüz yok. Klip katman sırası öncelikli; 3D ve efekt ortak z-buffer yok. 4 sn/120 kare tek render, kaynak WAV V0.9 stream-copy mux ile senkronlanır. 191 eski + 29 yeni test planlandı. V0.12 başlatılmadı.
