@@ -1,4 +1,4 @@
-# SEFA Motion Studio V0.3
+# SEFA Motion Studio V0.4
 
 Bağımsız 20 saniyelik Galaksi Savaşları: Son Filo konsept fragmanı. 1280×720, 30 FPS, 600 kare, özgün sentezlenmiş ses; gerçek oyun içi kayıt değildir. Özel oyun depolarına ait kaynaklar kullanılmaz.
 
@@ -15,3 +15,8 @@ V0.1 korunur: `archive/v0.1` dalı. Yeni sahne: CPU üzerinde perspektif izdüş
 
 ## V0.3 sistem motoru
 `npm test`, `npm run studio`, `npm run render:probe`. Son Filo eski çizicisi adaptörde korunur; yeni projeler src/engine modüllerini kullanır. Yol haritası: PROJE_DURUMU.md. Probe sessiz, 640×360, 90 kare. Genel 3D model sistemi V0.4 kapsamındadır.
+
+## V0.4
+`npm test`, `npm run render:model-probe`. ModelProbe: iki farklı model, 4 sn, 640×360, 30 FPS. Model sistemi src/engine/3d; JSON veya JS nesnesi ile geometry/material/texture/nodes, OBJ metni. CPU çizici temel yüzey gölgelemesi ve affine UV eşleme kullanır; glTF/GLB, PBR, z-buffer ve gerçek gölge henüz yok. V0.3 ve V0.2 kaynakları korunur.
+
+Yerel dosya içe alma: `await loadModelFile(file)` ile .obj veya .json; File nesnesi tarayıcı dosya seçicisinden sağlanabilir. Henüz görsel dosya seçme paneli yok.

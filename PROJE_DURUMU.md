@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.3
+# SEFA Motion Studio — V0.4
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -38,3 +38,8 @@ Bağımsız zamanlama, keyframe animasyonu, kamera, ışık, nesne kayıt sistem
 - Artifact 15304764009: 890903 bayt ZIP; SHA-256 457f996be3c80ff6c3cb98b58489a90162a5361f464e5e01526850695869f29f yerel indirilen paketle eşleşti.
 - Yerel ffprobe/ffmpeg: StudioProbe H.264, 640x360, 30 FPS, 90 kare, 3.050667 sn konteyner süresi (3 sn video), 284819 bayt, sessiz AAC akışı; tam decode başarılı. İki gerçek JPG ve 1280x720 Son Filo PNG açıldı. V0.2 6. saniye JPEG ile V0.3 PNG ortalama mutlak RGB piksel farkı yaklaşık 1.2/255 (sıkıştırma farkları dahil; birebir eşitlik iddiası yok). V0.2 sahne ve ses kaynakları SHA eşleşti.
 - Teknik hedefler mevcut kapsamda karşılandı; nihai kullanıcı onayı bekleniyor. V0.4 başlatılmadı. Mevcut kamera/ışık/nesne modülleri temel 2D yapı; Son Filo adaptörü içeride eski 3D çiziciyi kullanıyor. Tam 20 sn regresyonu değil, tek kare kontrol edildi. Ücretli API, Codex, diğer proje değişikliği ve bu kabul kontrolünde yeni render yok.
+
+## V0.3 kullanıcı onayı
+29.11.2026: kullanıcı V0.3 teknik kabulünü onayladı. archive/v0.3, commit 37679da48bdfcf7d8d3566afe292d6a896295f6e.
+## V0.4 — genel amaçlı 3D model ve malzeme sistemi
+Motor modülleri: geometri (kutu, düzlem, küre, silindir, özel üçgen mesh), matris tabanlı dönüşüm ve anahtar kare, hiyerarşik model ağacı, malzeme (renk, metalik, pürüzlülük, emissive için yaklaşık gölgeleme), UV dokusu (prosedürel checker/çizgi), OBJ metin, JSON model ve yerel File yükleyici, CPU perspektifli üçgen çizici. Ürün ve dışa aktarılabilir OBJ örneği aynı motorla iki sahnede test edilir. OBJ alt kümesi v/vt/f, negatif indeks, dış malzeme ve normal dosyaları yok; GLTF/GLB henüz yok. Doku eşleme affine; painter sıralama, near-plane üçgen reddi, fiziksel PBR ve gerçek gölge yok. V0.5 profesyonel ışık ve V0.6 kamera ayrı aşamalardır. Önceki Son Filo ve V0.3 çizicileri korunur. 19 eski + 24 yeni test ve 120 kare tek kısa kabul videosu planlandı; sonuç bekleniyor.

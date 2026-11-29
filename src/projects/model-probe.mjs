@@ -1,0 +1,12 @@
+import {validateProject} from '../engine/scene.mjs';
+import {track} from '../engine/animation.mjs';
+import {loadModel} from '../engine/3d/loader.mjs';
+import {renderModel} from '../engine/3d/render.mjs';
+const k=track;
+const orbit={ry:k([0,-.7],[59,1.15,'smooth']),rx:k([0,.1],[59,.28,'smooth'])};
+export const product=loadModel({geometries:{body:{kind:'cylinder',args:[.8,1.9,36]},cap:{kind:'cylinder',args:[.53,.48,24]},label:{kind:'box',args:[1.32,.67,.07]},base:{kind:'cylinder',args:[.9,.15,36]}},textures:{label:{kind:'stripes',colors:['#c1a56b','#e6d3a7'],cells:9}},materials:{body:{baseColor:'#517988',metallic:.68,roughness:.26},gold:{baseColor:'#d7ad59',metallic:.8,roughness:.22},label:{baseColor:'#e2d0ad',texture:'label'},base:{baseColor:'#243440'}},nodes:[{id:'bottle',tracks:orbit,children:[{id:'body',geometry:'body',material:'body'},{id:'cap',geometry:'cap',material:'gold',transform:{ty:1.16}},{id:'label',geometry:'label',material:'label',transform:{tz:.81}},{id:'foot',geometry:'base',material:'base',transform:{ty:-1.03}}]}]});
+const obj='v 0 1.1 0\nv -1 0 0\nv 0 0 1\nv 1 0 0\nv 0 0 -1\nv 0 -1.1 0\nf 1 2 3\nf 1 3 4\nf 1 4 5\nf 1 5 2\nf 6 3 2\nf 6 4 3\nf 6 5 4\nf 6 2 5';
+export const imported=loadModel({geometries:{gem:{kind:'obj',source:obj},ball:{kind:'sphere',args:[.27,16,8]},stand:{kind:'box',args:[1.6,.16,1.6]}},materials:{gem:{baseColor:'#7cbdeb',metallic:.35,roughness:.22},ball:{baseColor:'#e6b15e',metallic:.8,roughness:.35},stand:{baseColor:'#334354'}},nodes:[{id:'turntable',tracks:orbit,children:[{id:'gem',geometry:'gem',material:'gem',transform:{ty:.17}},{id:'stand',geometry:'stand',material:'stand',transform:{ty:-1.13}},{id:'satellites',tracks:{ry:k([0,0],[59,2.8,'smooth'])},children:[{id:'ballA',geometry:'ball',material:'ball',transform:{tx:-1.35,ty:.3}},{id:'ballB',geometry:'ball',material:'ball',transform:{tx:1.35,ty:.3}}]}]}]});
+const scene=(id,start,end,model,title)=>({id,start,end,background:'#111a26',objects:[{id:'halo',type:'circle',base:{x:320,y:160,z:0,opacity:.18},props:{radius:122,color:'#597998'}},{id:'mesh',type:'model3d',base:{x:320,y:163,z:1},props:{model}},{id:'caption',type:'text',base:{x:320,y:316,z:2},props:{text:title,size:19,color:'#dde9f3'}}]});
+export const modelProbe=validateProject({id:'ModelProbe',width:640,height:360,fps:30,durationInFrames:120,scenes:[scene('product',0,60,product,'01  /  PROCEDURAL PRODUCT'),scene('import',60,120,imported,'02  /  IMPORTED MODEL')]});
+export const modelRenderers={model3d(ctx,p,e){renderModel(ctx,p.model,e.local,{distance:6.3,focal:535})}};

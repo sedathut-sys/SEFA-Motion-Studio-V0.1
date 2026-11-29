@@ -1,14 +1,15 @@
 {
   "name": "sefa-motion-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "prestudio": "python3 scripts/score.py",
     "studio": "remotion studio src/index.jsx",
     "prerender": "python3 scripts/score.py",
     "render": "remotion render src/index.jsx SonFiloTrailer out/son-filo.mp4 --codec=h264 --concurrency=2",
-    "test": "node --test tests/engine.test.mjs",
-    "render:probe": "remotion render src/index.jsx StudioProbe out/studio-probe.mp4 --codec=h264 --concurrency=2"
+    "test": "node --test tests/*.test.mjs",
+    "render:probe": "remotion render src/index.jsx StudioProbe out/studio-probe.mp4 --codec=h264 --concurrency=2",
+    "render:model-probe": "remotion render src/index.jsx ModelProbe out/model-probe.mp4 --codec=h264 --concurrency=2"
   },
   "dependencies": {
     "remotion": "4.0.504",
