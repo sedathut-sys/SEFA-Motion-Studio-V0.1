@@ -1,0 +1,71 @@
+name: V0.11.1 D asset library acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/asset-library-acceptance.yml']
+permissions:
+  contents: write
+concurrency:
+  group: asset-library-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install exact locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: Build reusable local library
+        run: node scripts/build-asset-library.mjs
+      - name: All regression and asset library tests
+        run: npm test
+      - name: Check preserved engine and regression sources
+        run: git diff --exit-code 47661175122345504ac92b987cf85b8a03f3e9ab -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/render/session.mjs src/engine/render/blender.mjs src/engine/render/blender-packet.mjs scripts/blender-render.py scripts/blender-render.mjs src/index.jsx tests/render-backend.test.mjs tests/blender.test.mjs
+      - name: Commit reproducible library files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/library
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record original reusable SEFA model PBR and HDRI assets'
+            git push origin HEAD:refs/heads/main
+          fi
+          git rev-parse HEAD
+      - name: Render one real 720p asset library still
+        run: |
+          mkdir -p out
+          time npx remotion still src/asset-probe.jsx AssetQualityProbe out/asset-library.png --frame=12 --gl=swangle
+      - name: Verify PNG and package asset provenance
+        run: |
+          python3 - <<'PY'
+          import struct,zlib,pathlib,hashlib,json
+          p=pathlib.Path('out/asset-library.png');b=p.read_bytes()
+          assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(1280,720) and len(b)>10000
+          pos=8;data=b''
+          while pos<len(b):
+              n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];v=b[pos+8:pos+8+n];c=struct.unpack_from('>I',b,pos+8+n)[0];assert zlib.crc32(t+v)&0xffffffff==c
+              if t==b'IDAT':data+=v
+              pos+=n+12
+          assert len(zlib.decompress(data))>1280*720
+          print('SEFA_STILL',len(b),hashlib.sha256(b).hexdigest())
+          m=json.loads(pathlib.Path('public/library/manifest.json').read_text())
+          for a in m['assets']:
+              v=(pathlib.Path('public/library')/a['path']).read_bytes();assert len(v)==a['bytes'] and hashlib.sha256(v).hexdigest()==a['sha256']
+          print('VERIFIED_ASSETS',len(m['assets']))
+          PY
+          cp -r public/library out/library
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/asset-library.png') != ''
+        with:
+          name: studio-v0111-d-assets
+          path: out/
+          retention-days: 1
