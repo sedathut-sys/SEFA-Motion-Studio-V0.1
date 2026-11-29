@@ -27,9 +27,17 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           fi
           python3 scripts/verify.py out/son-filo.mp4
+      - name: Extract representative frames from verified video
+        run: |
+          ffmpeg -v error -ss 2 -i out/son-filo.mp4 -frames:v 1 out/shot-02.jpg
+          ffmpeg -v error -ss 6 -i out/son-filo.mp4 -frames:v 1 out/shot-06.jpg
+          ffmpeg -v error -ss 11 -i out/son-filo.mp4 -frames:v 1 out/shot-11.jpg
+          ffmpeg -v error -ss 17 -i out/son-filo.mp4 -frames:v 1 out/shot-17.jpg
       - uses: actions/upload-artifact@v4
         with:
-          name: son-filo-mp4
-          path: out/son-filo.mp4
+          name: son-filo-v02
+          path: |
+            out/son-filo.mp4
+            out/shot-*.jpg
           retention-days: 1
           if-no-files-found: error
