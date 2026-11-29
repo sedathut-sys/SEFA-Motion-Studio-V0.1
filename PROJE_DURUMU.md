@@ -52,3 +52,6 @@ Motor modülleri: geometri (kutu, düzlem, küre, silindir, özel üçgen mesh),
 Kullanıcı V0.4 teknik kabulünü onayladı. archive/v0.4, commit 4eb6f1b30d1800ed3dce697cecaaa204cf5bebae.
 ## V0.5 ışıklandırma ve derinlik altyapısı
 Genel 3D motoruna yeni CPU raster yolu: piksel düzeyi z-buffer, near-plane clipping, perspektif doğru UV, doğrusal renk ve ton eşleme. Yönlü/noktasal/ortam ışığı, animasyonlu ışık konumu, GGX/Schlick tabanlı doğrudan malzeme tepkisi, analitik ortam yansıması, BVH ile geometrik sert gölge ışınları. Eski painter yolu uyumluluk için korunur; yeni projeler yeni raster yolunu kullanabilir. Sınırlamalar: düz üçgen normalleri, tek örnek sert gölge, analitik çevre yansıması (sahne nesnelerinin gerçek yansıması değil), CPU düşük çözünürlük, saydamlık ve tam GI yok. Yeni kamera V0.6 kapsamındadır. Test sahnesi metal küre/mat kutu ve zemin, 3 sn / 90 kare. 43 eski + 23 yeni test, tek kısa kabul renderı; sonuç bekleniyor.
+
+## V0.5 kabul çalışması
+- Commit 59dfb8fe97a10a147f07a77dfc2cad3e5a4b831b; Actions 46249946082. Birim ve regresyon test aşaması, Remotion kurulumu ve doğrulama araçları başarılı. 90 karelik kısa kabul videosu çalışıyor. Nihai MP4 ve artifact doğrulanmadan teknik kabul tamamlanmış sayılmaz. V0.6 başlatılmadı.
