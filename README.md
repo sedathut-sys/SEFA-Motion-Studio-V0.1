@@ -60,5 +60,7 @@ C verified: 253/253 tests; exact A–B dependency lock committed, npm ci. Cache 
 
 D verified: 277/277 tests, 14 committed local assets, one real 720p Three.js/Remotion still, exact dependency lock retained. See PROJE_DURUMU.md for scope, cache bug recovery and limitations.
 
-## V0.11.1 E — render selection and benchmark (acceptance pending)
+## V0.11.1 E — render selection and benchmark (technical verification passed; user acceptance pending)
 `selectEngine` / `planRenderProject`: capability constraints, explicit engine, availability, offline control, quality goal, optional scene-specific measured budgets; never silently discard unsupported asset requirements. E benchmark reuses the three verified frame-12 references, produces frame 42 once per engine, records command wall time and sampled process-tree summed RSS, compares image motion and shared camera/transform inputs. No claim of physical equivalence, continuous video, or guaranteed performance. Historical artifacts expire after one day; reruns of this comparison need the reference files.
+
+E verified: 296/296 tests, three reused frame-12 stills, three new frame-42 source renders, measured command time and approximate process-tree RSS. See PROJE_DURUMU.md for measured results and limitations.
