@@ -45,5 +45,7 @@ Remotion ham MP4 üretiminden sonra `node scripts/sync-audio.mjs out/audio-probe
 ## V0.11
 `npm test`, `npm run render:timeline-probe`, `node scripts/sync-audio.mjs out/timeline-probe-raw.mp4 out/timeline.wav out/timeline-probe.mp4`. `src/engine/timeline`: versioned JSON, immutable edits, scenes/overlap, clip/source frames, ordered visual layers and audio tracks. Raster images and predecoded frame sequences, not direct external MP4 decoding. GUI later. All previous compositions retained.
 
-## V0.11.1 A–B (acceptance pending)
+## V0.11.1 A–B (technical verification passed; user acceptance pending)
 `src/engine/render/session.mjs`: backend selection, explicit failure, prepare/draw/dispose. `three.mjs`: direct Three.js WebGL adapter for model3d, embedded uncompressed GLB, PBR, room environment, shadows and shared camera/keyframes. `npm run still:render-probe` renders one frame using swangle; no GPU guarantee. Legacy entry and all previous modules remain unchanged. Other renderers (rig3d, extrudedText, FX) still use legacy paths; Blender deferred.
+
+CI: 234/234 tests, three real 720p stills. See PROJE_DURUMU.md for limitations and artifact. Lock generated in CI artifact, not committed yet.
