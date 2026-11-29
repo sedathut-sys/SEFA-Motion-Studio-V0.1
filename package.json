@@ -1,0 +1,17 @@
+{
+  "name": "sefa-motion-studio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prestudio": "python3 scripts/score.py",
+    "studio": "remotion studio src/index.jsx",
+    "prerender": "python3 scripts/score.py",
+    "render": "remotion render src/index.jsx SonFiloTrailer out/son-filo.mp4 --codec=h264 --concurrency=2"
+  },
+  "dependencies": {
+    "remotion": "4.0.504",
+    "@remotion/cli": "4.0.504",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  }
+}
