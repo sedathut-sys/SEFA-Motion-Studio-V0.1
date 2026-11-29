@@ -1,4 +1,4 @@
-import {writeFileSync,mkdirSync} from 'node:fs';import {motionProbe} from '../src/projects/motion-probe.mjs';import {makeJob} from '../src/engine/export/profile.mjs';import {planMotionJob} from '../src/engine/quality/motion-plan.mjs';import {buildBlenderPacket,canonical} from '../src/engine/render/blender-packet.mjs';
+import {writeFileSync,mkdirSync} from 'node:fs';import {motionProbe} from '../src/projects/cinematic-motion-probe.mjs';import {makeJob} from '../src/engine/export/profile.mjs';import {planMotionJob} from '../src/engine/quality/motion-plan.mjs';import {buildBlenderPacket,canonical} from '../src/engine/render/blender-packet.mjs';
 mkdirSync('out',{recursive:true});const {project,original,coverage,args}=motionProbe(),settings={profile:'720p',fps:12,quality:'standard'};
 const job=makeJob(project,settings),plan=await planMotionJob(job,{chunkSize:6});
 if(plan.requests.length!==12||!coverage.covered)throw Error('Motion coverage or unique frame count failed');

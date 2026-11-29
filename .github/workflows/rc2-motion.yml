@@ -23,7 +23,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
       - name: Preserve previous tests and sources
-        run: git diff --exit-code 09a60dfc6c3cca1a530f74c7686c213c37b72bbf -- package.json package-lock.json src public/library tests ':(exclude)src/engine/quality/motion.mjs' ':(exclude)src/engine/quality/motion-plan.mjs' ':(exclude)src/projects/motion-probe.mjs' ':(exclude)tests/cinematic-motion.test.mjs'
+        run: git diff --exit-code 09a60dfc6c3cca1a530f74c7686c213c37b72bbf -- package.json package-lock.json src public/library tests ':(exclude)src/engine/quality/motion.mjs' ':(exclude)src/engine/quality/motion-plan.mjs' ':(exclude)src/projects/cinematic-motion-probe.mjs' ':(exclude)tests/cinematic-motion.test.mjs'
       - name: Prepare independent motion sources and coverage
         run: node scripts/rc2-motion-prepare.mjs
       - name: Verified Blender LTS FFmpeg and image verification
