@@ -16,3 +16,6 @@ Profesyonel sinematik kalite sertifika edilmedi. Basit modeller, sınırlı çev
 
 ## RC2-A fiziksel yüzey ayarları
 JSON model varlığında render.studioLook ile materials (coat, coatRoughness, ior, anisotropy, anisotropyRotation), shadow (extent,bias,normalBias,mapSize), sunAngle ve pointRadius ayarlanabilir. Three.js shadow ayarları, Cycles fiziksel ışık boyutu; motorlar birebir aynı optik hesap değildir. GLB ve Legacy bu yeni look için desteklenmez. Eski projeler otomatik değiştirilmez. RC2-A henüz kabul edilmedi; RC2-B çevre/model/kamera, RC2-C hareketli Cycles, RC3 kullanılabilirlik, RC4 üretim kabulü. Dört dakikalık video beklemede.
+
+## Kullanıcı kapsam kararı — 720p/1080p
+4K hareketli video ve dört dakikalık video kullanıcı kararıyla BEKLEMEDE. Aktif geliştirme/üretim/kabul hedefleri 720p ve 1080p. 4K video RC4 dahil zorunlu kabul şartı değildir. Önceki 4K profil kodu ve tarihsel tek kare doğrulaması korunur; 4K veya dört dakikalık video için yeni render yapılmaz. Bu güncel kapsam önceki 4K kabul hedeflerinin yerine geçer; yeniden başlatma yalnız açık kullanıcı onayıyla.

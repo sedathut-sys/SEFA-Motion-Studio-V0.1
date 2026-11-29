@@ -117,3 +117,6 @@ RC1 verified: 523/523 tests, 18 browser checks, one actual Cycles source frame a
 
 ## RC2-A — opt-in physical studio look (verification pending)
 Approved audit roadmap RC2 quality, RC3 usability, RC4 production acceptance. `applyStudioLook(project,{finish:'coated'|'satin',shadowMapSize:2048})` for JSON model assets. Three physical clearcoat/IOR/anisotropy and shadow controls; Cycles Principled coat/IOR/anisotropy and light angular size. No claim of identical physical response between engines; old look unchanged unless opted in. Four matched stills planned, no video. Four-minute video suspended. No V1.0 release.
+
+## Kullanıcı kapsam kararı — 720p/1080p
+4K hareketli video ve dört dakikalık video kullanıcı kararıyla BEKLEMEDE. Aktif geliştirme/üretim/kabul hedefleri 720p ve 1080p. 4K video RC4 dahil zorunlu kabul şartı değildir. Önceki 4K profil kodu ve tarihsel tek kare doğrulaması korunur; 4K veya dört dakikalık video için yeni render yapılmaz. Bu güncel kapsam önceki 4K kabul hedeflerinin yerine geçer; yeniden başlatma yalnız açık kullanıcı onayıyla.
