@@ -1,4 +1,5 @@
 import {validateTimeline,saveProject,loadProject,editProject} from '../timeline/project.mjs';
+import {audioDuration} from '../assets/media.mjs';
 import {generateMusic} from '../audio/music.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x)),fail=m=>{throw Error(m)},int=Number.isInteger;
 const props=['x','y','scale','rotation','opacity'];
@@ -23,7 +24,9 @@ export function editorEdit(p,op){
  else if(op.kind==='circle')a={kind:'object',type:'circle',props:{radius:60,color:'#e8b65e'}};
  else if(op.kind==='model'&&typeof op.ref==='string'&&/^[a-z][a-z0-9-]+$/.test(op.ref))a={kind:'object',type:'model3d',props:{libraryModel:op.ref,camera:{orbit:true,base:{radius:7.5,azimuth:.4,elevation:.24,fov:40}},render:{width:320,height:240,lights:[{type:'ambient',intensity:.55},{type:'directional',direction:[-3,5,4],intensity:2.5}],shadows:true}}};
  else fail('Invalid object kind');q.assets[id]=a;l.clips.push({id:next(l.clips.map(x=>x.id),'clip'),asset:id,start:0,end:s.end-s.start,base:{x:q.width/2,y:q.height/2}});break}
- case 'asset-add':{need(l);need(s);const a=q.assets[op.asset];if(!a||a.kind==='audio')fail('Invalid visual asset');const end=a.kind==='sequence'?Math.min(s.end-s.start,Math.floor(a.frames.length*q.fps/a.frameRate)):s.end-s.start;l.clips.push({id:next(l.clips.map(x=>x.id),'clip'),asset:op.asset,start:0,end,base:{x:q.width/2,y:q.height/2}});break}
+ case 'media-import':{const id=next(Object.keys(q.assets),'media');q.assets[id]=clone(op.asset);if(op.asset.kind!=='audio'&&s&&!l&&s.layers.length===0){s.layers.push({id:'layer-1',clips:[]});op={...op,layer:'layer-1'}}return editorEdit(q,{...op,type:op.asset.kind==='audio'?'audio-asset-add':'asset-add',asset:id})}
+ case 'audio-asset-add':{const a=q.assets[op.asset];if(!a||a.kind!=='audio')fail('Invalid audio asset');const end=Math.min(q.durationInFrames,Math.floor(audioDuration(a)*q.fps+1e-8));if(end<1)fail('Audio too short');q.audioTracks.push({id:next(q.audioTracks.map(x=>x.id),'audio'),clips:[{id:'clip-1',asset:op.asset,start:0,end}]});break}
+ case 'asset-add':{need(l);need(s);const a=q.assets[op.asset];if(!a||a.kind==='audio')fail('Invalid visual asset');const end=a.kind==='sequence'?Math.min(s.end-s.start,Math.floor(a.frames.length*q.fps/a.frameRate)):s.end-s.start;const size=a.rgbaBase64?a:a.kind==='sequence'&&a.frames[0].rgbaBase64?a.frames[0]:null;const fit=size?Math.min(1,q.width/size.width,q.height/size.height):1;l.clips.push({id:next(l.clips.map(x=>x.id),'clip'),asset:op.asset,start:0,end,base:{x:q.width/2,y:q.height/2,...(size&&fit<1?{scale:fit}:{})}});break}
  case 'clip-remove':return editProject(q,{type:'removeClip',scene:op.scene,layer:op.layer,clipId:op.clip});
  case 'clip-range':need(c);c.start=op.start;c.end=op.end;c.sourceStart=op.sourceStart??c.sourceStart??0;break;
  case 'transform':{need(c);if(!props.includes(op.property)||!Number.isFinite(op.value)||op.property==='scale'&&op.value<=0||op.property==='opacity'&&(op.value<0||op.value>1))fail('Invalid transform');c.base={...c.base,[op.property]:op.value};break}

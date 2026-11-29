@@ -1,0 +1,51 @@
+name: RC3-A external media acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc3-media.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve prior tests and engines
+        run: git diff --exit-code 9ae828f1b7d5a8b76e15bc8202ac46a86c0725bc -- package.json package-lock.json src public/library tests ':(exclude)src/engine/assets/media.mjs' ':(exclude)src/engine/timeline/project.mjs' ':(exclude)src/engine/timeline/render.mjs' ':(exclude)src/engine/timeline/audio.mjs' ':(exclude)src/engine/editor/state.mjs' ':(exclude)src/editor/app.mjs' ':(exclude)src/editor/media-import.mjs' ':(exclude)tests/rc3-media.test.mjs'
+      - name: Generate minimal real media fixtures
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p out/input
+          ffmpeg -v error -f lavfi -i color=c=green:s=64x64 -frames:v 1 -threads 1 out/input/image.png
+          ffmpeg -v error -f lavfi -i color=c=red:s=64x64:r=12:d=0.5 -f lavfi -i color=c=blue:s=64x64:r=12:d=0.5 -filter_complex '[0:v][1:v]concat=n=2:v=1:a=0' -c:v libvpx -threads 1 out/input/clip.webm
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000:duration=1 -ac 2 out/input/tone.wav
+      - name: Actual Chrome import and portable reload
+        run: |
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/rc3-media-browser.mjs
+      - name: Minimal real 720p video
+        run: |
+          node scripts/rc3-media-job.mjs
+          node scripts/export-queue.mjs out/media-job.json out/render
+      - name: Decode and verify image video and audio
+        run: python3 scripts/rc3-media-verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-rc3-a-media
+          path: out/
+          retention-days: 1

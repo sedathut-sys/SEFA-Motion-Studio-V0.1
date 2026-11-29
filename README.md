@@ -130,3 +130,6 @@ RC2-B verified: 553/553 tests, five real 720p stills, two Cycles sources. Rounde
 
 ## RC2-C moving Cycles (verification pending)
 Camera coverage-aware open sweep, subject hierarchy and light animation, motion planning with source budgets and chunk manifest aggregation. `node scripts/blender-motion.mjs job.json out/motion-prep public/blender-cache 24` then `node scripts/export-queue.mjs job.json out/export`. Only 720p/1080p motion profiles active. No sourceHold in motion planner. Sequential exclusive cache directory use; not a parallel-safe or streaming decoder. Verification pending; no release.
+
+## RC3-A external media (verification pending)
+RC2-C verified and accepted: 569 tests, 12 independent Cycles frames and 720p audio MP4. Local browser media picker normalizes PNG/JPEG/WebP, MP4/WebM video-only, WAV/MP3/Ogg audio (browser codec dependent) into bounded portable RGBA/PCM JSON assets, with existing timeline and export pipeline. Input 32 MiB, asset 8 MiB, aggregate 16 MiB, video 10 seconds at 12 FPS, audio 30 seconds. These are technical import limits, not a user-imposed project duration limit. No new dependency. 4K video suspended; RC3-B not started; no release. Verification pending.

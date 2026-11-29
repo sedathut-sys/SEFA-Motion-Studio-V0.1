@@ -1,0 +1,4 @@
+import {readFileSync,writeFileSync} from 'node:fs';import {makeJob} from '../src/engine/export/profile.mjs';import {validateTimeline} from '../src/engine/timeline/project.mjs';
+const p=JSON.parse(readFileSync('out/media-project.json'));p.durationInFrames=30;p.scenes[0].end=30;for(const l of p.scenes[0].layers)for(const c of l.clips)c.end=Math.min(c.end,30);for(const t of p.audioTracks)for(const c of t.clips)c.end=Math.min(c.end,30);
+const clips=p.scenes[0].layers.flatMap(l=>l.clips);const image=clips.find(c=>p.assets[c.asset].rgbaBase64),video=clips.find(c=>p.assets[c.asset].kind==='sequence');image.base.x=300;image.base.y=270;image.base.scale=2;video.base.x=660;video.base.y=270;video.base.scale=2;
+writeFileSync('out/media-job.json',JSON.stringify(makeJob(validateTimeline(p),{profile:'720p',fps:12,quality:'draft'})));
