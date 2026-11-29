@@ -1,0 +1,85 @@
+name: V0.11.1 F gated production MP4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/production-video.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v0111-f-preview
+          path: prior
+          run-id: 46292276837
+          github-token: ${{ github.token }}
+      - name: Verify inspected previews and reuse cached source and WAV
+        run: |
+          mkdir -p out public/blender-cache
+          cd prior
+          echo 'a0892146ace325fa70e0a7790957cd0b00025714d92a5489b6ea342cbfd80188  preview-24.png' | sha256sum -c -
+          echo 'dcfab25f5338822f84c0a5043733b093aa171d1103a6844864d483560788debc  preview-48.png' | sha256sum -c -
+          echo 'f89abe63882d2c9476002fe1138a6bc42bcf66b6480ef19014faf202588418aa  preview-84.png' | sha256sum -c -
+          cp -r blender-cache/. ../public/blender-cache/
+          cp production.wav production-project.json production-plan.json ../out/
+          cd ..
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import {productionProbe} from './src/projects/production-probe.mjs';import {saveProject} from './src/engine/timeline/project.mjs';import {timelineWav} from './src/engine/timeline/audio.mjs';const p=productionProbe();assert.equal(readFileSync('out/production-project.json','utf8'),saveProject(p));assert.deepEqual(readFileSync('out/production.wav'),Buffer.from(timelineWav(p)));console.log('PASS: exact preview project and deterministic audio')"
+      - name: Single 3-second integrated render
+        run: npx remotion render src/production-probe.jsx ProductionAcceptance out/production-raw.mp4 --codec=h264 --concurrency=2 --gl=swangle
+      - name: Prepare FFmpeg
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Mux audio without rerender
+        run: node scripts/sync-audio.mjs out/production-raw.mp4 out/production.mp4
+      - name: Verify MP4 and audio synchrony
+        run: |
+          python3 - <<'PY'
+          import json,subprocess,array,math,wave,hashlib,pathlib
+          p='out/production.mp4'
+          def ff(*args):return subprocess.check_output(['ffmpeg','-v','error',*args])
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video');a=next(s for s in d['streams'] if s['codec_type']=='audio')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',960,540,'30/1',90)
+          assert (a['codec_name'],int(a['channels']),int(a['sample_rate']))==('aac',2,48000)
+          assert all(abs(float(s['duration'])-3)<.01 and abs(float(s['start_time']))<.001 for s in (v,a))
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          h=lambda f:ff('-i',f,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-')
+          assert h(p)==h('out/production-raw.mp4')
+          with wave.open('out/production.wav','rb') as w:
+              assert w.getnchannels()==2 and w.getframerate()==48000 and w.getnframes()==144000
+              x=array.array('h',w.readframes(w.getnframes()))
+          y=array.array('f',ff('-i',p,'-map','0:a:0','-f','f32le','-'))
+          cor=[]
+          for c in (0,1):
+              u=x[c::2];z=y[c:len(x):2]
+              r=sum(i*j for i,j in zip(u,z))/math.sqrt(sum(i*i for i in u)*sum(j*j for j in z))
+              assert r>.95 and max(map(abs,z))<1
+              cor.append(r)
+          result={'frames':90,'duration':3,'width':960,'height':540,'audioCorrelation':cor,'videoStreamHash':h(p).decode().strip(),'sha256':hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest(),'bytes':pathlib.Path(p).stat().st_size}
+          pathlib.Path('out/verification.json').write_text(json.dumps(result,indent=2))
+          print('SEFA_VIDEO_VERIFIED '+json.dumps(result))
+          PY
+          for F in 24 33 48 63 84; do
+            ffmpeg -v error -i out/production.mp4 -vf "select=eq(n\,$F)" -frames:v 1 "out/video-$F.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/production-raw.mp4') != ''
+        with:
+          name: studio-v0111-f-video
+          path: out/
+          retention-days: 1
