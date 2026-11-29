@@ -133,3 +133,5 @@ Camera coverage-aware open sweep, subject hierarchy and light animation, motion 
 
 ## RC3-A external media (verification pending)
 RC2-C verified and accepted: 569 tests, 12 independent Cycles frames and 720p audio MP4. Local browser media picker normalizes PNG/JPEG/WebP, MP4/WebM video-only, WAV/MP3/Ogg audio (browser codec dependent) into bounded portable RGBA/PCM JSON assets, with existing timeline and export pipeline. Input 32 MiB, asset 8 MiB, aggregate 16 MiB, video 10 seconds at 12 FPS, audio 30 seconds. These are technical import limits, not a user-imposed project duration limit. No new dependency. 4K video suspended; RC3-B not started; no release. Verification pending.
+
+RC3-A verification: 581/581 tests, 6/6 actual Chrome checks, actual 1-second 720p H.264/AAC MP4. Original CI failed final single-pixel check because the authored title overlays the image; corrected region-based verifier passed on the downloaded original artifact without rerendering. No new green CI claim. PNG/WebM/WAV actually verified; other candidate codecs pending. User acceptance pending. Web-first deployment planned for RC4, independent of GitHub Actions.
