@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {instantiateTemplate,prepareTemplate,saveTemplateRequest} from '../src/engine/templates/engine.mjs';
+import {createAssetLibrary} from '../src/engine/assets/library.mjs';
+import {saveProject} from '../src/engine/timeline/project.mjs';
+import {timelineWav} from '../src/engine/timeline/audio.mjs';
+const [file,dir='out/template']=process.argv.slice(2);
+if(!file)throw Error('Usage: node scripts/template-build.mjs request.json [out-dir]');
+const request=JSON.parse(readFileSync(file,'utf8')),p=instantiateTemplate(request),lib=createAssetLibrary(JSON.parse(readFileSync('public/library/manifest.json')),s=>readFileSync(join('public/library',s)));
+const {project,decisions}=await prepareTemplate(request,{library:lib});
+mkdirSync(dir,{recursive:true});
+writeFileSync(join(dir,'request.json'),saveTemplateRequest(request));writeFileSync(join(dir,'project.json'),saveProject(p));writeFileSync(join(dir,'plan.json'),JSON.stringify(decisions,null,2));writeFileSync(join(dir,'audio.wav'),timelineWav(p));
+console.log('SEFA_TEMPLATE '+JSON.stringify({id:p.id,scenes:p.scenes.length,frames:p.durationInFrames,width:p.width,height:p.height,engines:decisions.map(d=>d.chosen),assets:Object.keys(project.assets).length}));

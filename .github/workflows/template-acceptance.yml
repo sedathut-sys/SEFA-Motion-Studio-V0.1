@@ -1,0 +1,57 @@
+name: V0.12 template acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/template-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install unchanged dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: Regression and template tests
+        run: npm test
+      - name: Preserve all previous source and assets
+        run: git diff --exit-code ae2f2d362744df378ffcffc6d764ce035247f0b8 -- package.json package-lock.json src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/engine/assets src/engine/render src/index.jsx public/library tests/render-backend.test.mjs tests/blender.test.mjs tests/assets.test.mjs tests/selection.test.mjs tests/production.test.mjs
+      - name: Generate five reusable projects and stereo sample
+        run: |
+          mkdir -p out
+          node --input-type=module -e "import {templateRequests} from './src/projects/template-probe.mjs';import {instantiateTemplate} from './src/engine/templates/engine.mjs';import {saveProject} from './src/engine/timeline/project.mjs';import {writeFileSync} from 'node:fs';for(const [id,r] of Object.entries(templateRequests)){const p=instantiateTemplate(r);writeFileSync('out/'+id+'.json',saveProject(p));console.log(id,p.width,p.height,p.durationInFrames,p.scenes.length)}writeFileSync('out/input.json',JSON.stringify(templateRequests.TemplateProduct))"
+          node scripts/template-build.mjs out/input.json out/sample
+      - name: Single real template still
+        run: npx remotion still src/template-entry.jsx TemplateProduct out/template-product.png --frame=30 --gl=swangle
+      - name: Verify output and WAV
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,zlib,wave
+          p=pathlib.Path('out/template-product.png');b=p.read_bytes()
+          assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(960,540) and len(b)>10000
+          pos=8;data=b''
+          while pos<len(b):
+              n=struct.unpack_from('>I',b,pos)[0];t=b[pos+4:pos+8];v=b[pos+8:pos+8+n];c=struct.unpack_from('>I',b,pos+8+n)[0];assert zlib.crc32(t+v)&0xffffffff==c
+              if t==b'IDAT':data+=v
+              pos+=n+12
+          assert len(zlib.decompress(data))>960*540
+          print('TEMPLATE_PNG',len(b),hashlib.sha256(b).hexdigest())
+          with wave.open('out/sample/audio.wav','rb') as w:
+              assert (w.getnchannels(),w.getframerate(),w.getnframes())==(2,48000,144000)
+          print('TEMPLATE_WAV',hashlib.sha256(pathlib.Path('out/sample/audio.wav').read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.json') != ''
+        with:
+          name: studio-v012-template
+          path: out/
+          retention-days: 1
