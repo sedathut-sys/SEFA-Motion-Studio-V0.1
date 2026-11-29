@@ -28,3 +28,7 @@ Bağımsız zamanlama, keyframe animasyonu, kamera, ışık, nesne kayıt sistem
 | V1.0 | Bütünsel teknik ve görsel ürün kabulü |
 ## Kalıcı kurallar
 Ücretli API ve Codex yok. Diğer depolara dokunma. Bağımsız açık depo, standart Linux Actions. Akıllı ve Verimli Geliştirme Politikası: önce hedefli düşük maliyetli kontroller; gereksiz tam render yok, çıktılar 1 gün; başarılı sürümler arşivlenir. Yeniden kullanılabilir özellikler, gerçek kanıta dayalı dürüst puan. Teknik kabul ile görsel kalite ayrıdır.
+
+## V0.3 teknik kabul kayıtları
+- İlk çalışma 46248405680: Node motor testleri 19/19, StudioProbe 90/90 kare render ve Son Filo 180. kare PNG başarılı. Son doğrulama ffprobe eksikliği nedeniyle başarısız; çıktı yüklenmedi.
+- Düzeltme 17f8d099ffc36fdf3ad9028ead3ba639a6c177c7: ffmpeg/ffprobe yoksa kurulum; tam Git geçmişiyle regresyon denetimi. Yeni çalışma 46248472713; nihai teknik kabul ve dosya teslimi tamamlanmadan başarılı sayılmaz.
