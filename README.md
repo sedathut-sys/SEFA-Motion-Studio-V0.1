@@ -1,4 +1,4 @@
-# SEFA Motion Studio V0.2
+# SEFA Motion Studio V0.3
 
 Bağımsız 20 saniyelik Galaksi Savaşları: Son Filo konsept fragmanı. 1280×720, 30 FPS, 600 kare, özgün sentezlenmiş ses; gerçek oyun içi kayıt değildir. Özel oyun depolarına ait kaynaklar kullanılmaz.
 
@@ -12,3 +12,6 @@ Remotion bireysel lisans şartları: https://www.remotion.dev/license. İlk kuru
 
 ## V0.2
 V0.1 korunur: `archive/v0.1` dalı. Yeni sahne: CPU üzerinde perspektif izdüşümlü 3D gemi geometrileri, prosedürel nebula ve gezegen dokuları, metal yüzey ışıkları, motor izleri, dört kamera sekansı. Kaynaklar tamamen özgün; gerçek oyun görüntüsü değildir. Ses ve teknik format korunur. 9/10 görsel kalite hedeftir, doğrulanmış puan değildir.
+
+## V0.3 sistem motoru
+`npm test`, `npm run studio`, `npm run render:probe`. Son Filo eski çizicisi adaptörde korunur; yeni projeler src/engine modüllerini kullanır. Yol haritası: PROJE_DURUMU.md. Probe sessiz, 640×360, 90 kare. Genel 3D model sistemi V0.4 kapsamındadır.

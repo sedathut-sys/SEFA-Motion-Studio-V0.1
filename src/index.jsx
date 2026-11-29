@@ -1,6 +1,10 @@
 import React,{useLayoutEffect,useRef} from 'react';
 import {AbsoluteFill,Audio,Composition,registerRoot,staticFile,useCurrentFrame} from 'remotion';
-import {draw,W,H,FPS,FRAMES} from './scene-v02.js';
-const Trailer=()=>{const frame=useCurrentFrame(),ref=useRef(null);useLayoutEffect(()=>{draw(ref.current.getContext('2d'),frame)},[frame]);return <AbsoluteFill style={{backgroundColor:'#000'}}><canvas ref={ref} width={W} height={H} style={{width:'100%',height:'100%'}}/><Audio src={staticFile('score.wav')}/></AbsoluteFill>};
-const Root=()=> <Composition id="SonFiloTrailer" component={Trailer} width={W} height={H} fps={FPS} durationInFrames={FRAMES}/>;
+import {renderProject} from './engine/scene.mjs';
+import {sonFilo,sonFiloRenderers} from './projects/son-filo.mjs';
+import {probe,probeRenderers} from './projects/studio-probe.mjs';
+const Player=({project,renderers,audio})=>{const frame=useCurrentFrame(),ref=useRef(null);useLayoutEffect(()=>{renderProject(ref.current.getContext('2d'),project,frame,renderers)},[frame,project,renderers]);return <AbsoluteFill style={{backgroundColor:'#000'}}><canvas ref={ref} width={project.width} height={project.height} style={{width:'100%',height:'100%'}}/>{audio&&<Audio src={staticFile(audio)}/>}</AbsoluteFill>};
+const Trailer=()=> <Player project={sonFilo} renderers={sonFiloRenderers} audio="score.wav"/>;
+const Probe=()=> <Player project={probe} renderers={probeRenderers}/>;
+const Root=()=> <>{[[sonFilo,Trailer],[probe,Probe]].map(([p,C])=><Composition key={p.id} id={p.id} component={C} width={p.width} height={p.height} fps={p.fps} durationInFrames={p.durationInFrames}/>)}</>;
 registerRoot(Root);

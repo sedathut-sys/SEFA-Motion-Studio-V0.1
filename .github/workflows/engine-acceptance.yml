@@ -1,0 +1,54 @@
+name: V0.3 Engine acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/engine-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: engine-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deterministic engine unit tests
+        run: npm test
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Render 3-second independent probe
+        run: npm run render:probe
+      - name: Render one preserved Son Filo frame
+        run: |
+          python3 scripts/score.py
+          npx remotion still src/index.jsx SonFiloTrailer out/son-filo-regression.png --frame=180
+      - name: Verify real output
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, pathlib
+          p='out/studio-probe.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',90),v
+          assert abs(float(d['format']['duration'])-3)<.1
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          assert pathlib.Path('out/son-filo-regression.png').stat().st_size>1000
+          print('PASS: actual 90-frame MP4, full decode, legacy PNG exists')
+          PY
+          git diff --exit-code 0a9f4661783a1ca528cbabc6e8a4e2332d328151 -- src/scene-v02.js scripts/score.py
+          ffmpeg -v error -ss 1 -i out/studio-probe.mp4 -frames:v 1 out/probe-product.jpg
+          ffmpeg -v error -ss 2.6 -i out/studio-probe.mp4 -frames:v 1 out/probe-logo.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v03-acceptance
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
