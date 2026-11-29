@@ -1,5 +1,5 @@
 name: V0.17 command acceptance
-# Correct browser entry separator and verify persisted goal.
+# Wait for stable expected renderer status in browser checks.
 on:
   workflow_dispatch:
   push:
