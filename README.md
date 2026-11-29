@@ -90,5 +90,7 @@ V0.14 accepted and archived. V0.15 adds five blocks (showcase, turntable, featur
 
 V0.15 verified: 424/424 tests, two independent projects, four actual stills, two 6-second stereo WAVs, one successful Actions. No full video; see PROJE_DURUMU.md for safe-area assumptions, hashes and visual limitations. V0.16 not started.
 
-## V0.16 — local visual editor (acceptance pending)
+## V0.16 — local visual editor (technical verification passed; user acceptance pending)
 Run `npm ci` then `node scripts/editor-server.mjs`, open http://127.0.0.1:4173. Native browser modules, no extra dependencies. Shared timeline JSON, live canvas, model library, property and keyframe editing, audio tracks, undo/redo and JSON/WAV export. Playback is visual only; audio WAV is separate. Blender requires prepared offline cache. No MP4 export from editor yet. Existing Remotion entries remain unchanged.
+
+V0.16 verified: 443/443 tests and nine real Chrome browser checks, actual editor screenshot and exact JSON save/load. First browser assertion failed due to ambiguous selector; fixed and rerun successful. See PROJE_DURUMU.md for limitations. V0.17 not started.
