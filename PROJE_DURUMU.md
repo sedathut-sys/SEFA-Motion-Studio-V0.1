@@ -55,3 +55,7 @@ Genel 3D motoruna yeni CPU raster yolu: piksel düzeyi z-buffer, near-plane clip
 
 ## V0.5 kabul çalışması
 - Commit 59dfb8fe97a10a147f07a77dfc2cad3e5a4b831b; Actions 46249946082. Birim ve regresyon test aşaması, Remotion kurulumu ve doğrulama araçları başarılı. 90 karelik kısa kabul videosu çalışıyor. Nihai MP4 ve artifact doğrulanmadan teknik kabul tamamlanmış sayılmaz. V0.6 başlatılmadı.
+
+## V0.5 teknik kabul — 29.11.2026
+- Actions 46249946082: tüm 12 adım başarılı; 66/66 test (43 eski + 23 yeni), 90/90 kare, kaynak regresyonu ve MP4 tam decode başarılı. Artifact 15304739669, ZIP 71384 bayt; SHA-256 b30efccffba7977f2b3ee44111f225d0d03ab29ebb53f6745b904af544d2efe1 indirilen paketle eşleşti.
+- Yerel doğrulama: H.264, 640×360, 30 FPS, 90 kare, 3.000 sn görüntü (3.050667 sn konteyner), 178518 bayt; ffmpeg tam decode başarılı. İki JPEG incelendi: gölgeler ve metalik/mat ayrımı görünür; küre yüzeyinde faceting ve düşük çözünürlük belirgin. Yumuşak gölge, gerçek sahne yansıması, GI ve düzgün normal interpolasyonu henüz yok. V0.5 teknik kapsamı karşılandı, profesyonel görsel kalite iddiası yapılmadı. Tek kısa render, Codex/ücretli API ve diğer depo değişikliği yok. Kullanıcı onayı bekleniyor; V0.6 başlatılmadı.
