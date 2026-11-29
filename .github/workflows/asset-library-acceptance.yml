@@ -1,4 +1,5 @@
 name: V0.11.1 D asset library acceptance
+# Retry after fixing Node Buffer aliasing in the verified asset cache.
 on:
   workflow_dispatch:
   push:

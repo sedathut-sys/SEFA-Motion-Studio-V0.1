@@ -164,3 +164,6 @@ Actions 46290302044: 251/251 test, kilit dosyası depoya kaydedildi (cb2947dbf30
 
 ## V0.11.1-C kullanıcı onayı / D geliştirme
 Kullanıcı C teknik kabulünü mevcut sınırlamalarla onayladı. D: ortak yerel varlık manifesti, SHA-256/boyut/lisans kökeni, güvenli göreli dosya yolu, JSON/GLB model çözümü, PBR malzeme ve PNG doku renk uzayı, gerçek Radiance HDRI, üç kalite profili. Özgün 14 varlık üreticisi; üçüncü taraf varlık veya kullanıcı adına yeni lisans tahsisi yok. Three.js mevcut adaptörü isteğe bağlı kaynak hazırlama hook'u ile genişletildi; eski varsayılan yol ve Legacy/Blender kaynakları korunuyor. JSON/scalar malzeme diğer motorlara aktarılır; dosya PBR/HDRI ve GLB şu aşamada Three.js, diğerlerinde açık hata. 253 önceki + 23 yeni test, bir gerçek 720p Remotion still planlandı. Son Filo özel geliştirme yok, E/F ve V0.12 başlamadı. Nihai test sonucu bekleniyor.
+
+### D ilk CI ve düzeltme
+Actions 46291160374: 14 yerel varlık (585849 bayt) üretildi; 275/276 test geçti, tek yeni cache kopya testi başarısız (Node Buffer.slice bellek paylaşımı). Önceki 253 test geçti, render ve varlık commit adımları başlamadı. Düzeltme: hash öncesi bağımsız Uint8Array kopyası, dışarıya verilen manifest metadata kopyası, 1 ek test. İlk başarısız kayıt korunuyor. Tek kare kabulü bekleniyor.

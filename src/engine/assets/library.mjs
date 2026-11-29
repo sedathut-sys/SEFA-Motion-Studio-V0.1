@@ -9,7 +9,8 @@ const roles=['baseColor','roughness','metalness','normal','ao','emissive'];
 const licenses=['LicenseRef-SEFA-Original','CC0-1.0','CC-BY-4.0','MIT','Apache-2.0'];
 const validColor=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s);
 const fail=s=>{throw Error(s)};
-const bytesOf=b=>b instanceof Uint8Array?b:new Uint8Array(b);
+// Buffer.slice() aliases memory; normalize to owned plain Uint8Array before hashing.
+const bytesOf=b=>b instanceof Uint8Array?Uint8Array.from(b):new Uint8Array(b).slice();
 export async function assetHash(bytes){const d=await globalThis.crypto.subtle.digest('SHA-256',bytesOf(bytes));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')}
 export function assetBase64(bytes){const b=bytesOf(bytes);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)}
 export const fromBase64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -41,7 +42,7 @@ export function createAssetLibrary(manifest,readBytes){
  async function model(ref){const a=entry(ref);if(a.kind==='model-json'){const model=await json(ref,'model-json');loadModel(model);return {model}}if(a.kind==='model-glb'){const glbBase64=assetBase64(await bytes(ref,'model-glb'));embeddedGlb(glbBase64);return {glbBase64}}fail('Not a model: '+ref)}
  async function material(ref){const m=validatePbr(await json(ref,'material')),maps={};for(const [role,key] of Object.entries(m.maps||{})){const a=entry(key,'texture'),colorSpace=['baseColor','emissive'].includes(role)?'srgb':'linear';if(a.colorSpace!==colorSpace)fail('Texture color space mismatch: '+role);const b=await bytes(key,'texture');if(b.length<33||b[0]!==137||b[1]!==80||b[2]!==78||b[3]!==71)fail('Invalid PNG texture');const d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(d.getUint32(16)!==a.width||d.getUint32(20)!==a.height)fail('PNG texture dimensions mismatch');maps[role]={base64:assetBase64(b),colorSpace,width:a.width,height:a.height,sha256:a.sha256}}return {...m,maps}}
  async function environment(ref){const a=entry(ref,'environment'),b=await bytes(ref,'environment');if(!new TextDecoder().decode(b.subarray(0,11)).startsWith('#?RADIANCE'))fail('Invalid Radiance HDR');return {base64:assetBase64(b),sha256:a.sha256}}
- return {entry,bytes,json,model,material,environment,list:()=>[...index.values()].map(a=>JSON.parse(JSON.stringify(a)))};
+ return {entry:(ref,kind)=>JSON.parse(JSON.stringify(entry(ref,kind))),bytes,json,model,material,environment,list:()=>[...index.values()].map(a=>JSON.parse(JSON.stringify(a)))};
 }
 export async function resolveLibraryProject(project,library){
  validateTimeline(project);const p=JSON.parse(JSON.stringify(project));
