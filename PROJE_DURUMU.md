@@ -258,3 +258,5 @@ V0.14 teknik kabulü sınırlamalarla kullanıcı tarafından onaylandı. archiv
 
 ## V0.15 onayı / V0.16 geliştirme
 V0.15 teknik kabul edildi; archive/v0.15 = 8afbbe126fc581307b07e24503054bf2093bd33e. V0.16 gerçek yerel tarayıcı editörü, ortak JSON ve üretim session, sahne/katman/klip/özellik/anahtar kare, model seçimi, timeline scrub/play, undo/redo, JSON/WAV dışa aktarım ve JSON yükleme. Yeni bağımlılık yok, önceki 424 test korunacak. Blender hazır offline cache gerektirir; video render yok. Tarayıcı kabulü bekleniyor. V0.17 başlamadı.
+
+İlk Actions 46295814304: 443/443 test, eski kaynak kontrolü başarılı; tarayıcı testi yanlış alan seçicisi nedeniyle keyframe canvas assertion başarısız. #keys kapsamlı seçici ve async dosya yükleme kontrolü düzeltildi. İlk başarısız kayıt korunuyor; tekrar doğrulama bekleniyor.

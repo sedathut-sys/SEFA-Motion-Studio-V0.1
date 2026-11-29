@@ -1,4 +1,5 @@
 name: V0.16 editor acceptance
+# Retry browser keyframe panel selector, no video render.
 on:
   workflow_dispatch:
   push:
