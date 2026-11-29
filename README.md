@@ -110,5 +110,7 @@ Bounded derived asset LRU, defensive copies, coalesced reads, reuse prepared mod
 
 V0.19 verified: 514/514 tests, 16 real browser regression checks, four same-scene V0.18/V0.19 runs, identical sampled canvas hashes. Mean edit-ready 209.82 to 7.52 ms for this workload; sampled RSS essentially unchanged, JS heap snapshot increased. No full export speed claim or new MP4. See PROJE_DURUMU.md for method and limitations. V1.0 not started.
 
-## V1.0 pre-release RC1 (acceptance pending; not released)
+## V1.0 pre-release RC1 (technical checks passed; not released)
 See [KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md). Audit fixes: bounded raw asset cache, offline sourceHold/request identity consistency, failed-session and Three resource cleanup, local server path containment, queue output collision guard and hashed WAV cache key. Mixed-engine 1080p audio/marker acceptance planned, 4K moving video and professional visual quality remain separate gates. No tag/release before user approval.
+
+RC1 verified: 523/523 tests, 18 browser checks, one actual Cycles source frame and mixed-engine 1080p H.264/AAC MP4 with encoded marker/audio onset check. Professional visual quality and 4K moving video remain unaccepted. No V1.0 release/tag. See PROJE_DURUMU.md.
