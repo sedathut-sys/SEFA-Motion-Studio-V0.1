@@ -106,3 +106,7 @@ src/engine/audio: bağımsız örnek tabanlı sentez, özgün prosedürel nota/m
 
 ## V0.9 kabul çalışması
 - Commit 303689b2b9b5ada363ba52f80b264fbd900bb425; Actions 46253393858. Birim ve regresyon test aşaması başarılı, Remotion kurulumu tamamlandı. Nihai sesli 120 kare MP4, AAC ses ve görüntü-ses senkronu doğrulaması bekleniyor. V0.10 başlamadı.
+
+## V0.9 ilk kabul sorunu ve düzeltme
+- Actions 46253393858: cancelled; 168/168 test, 0 başarısız; Remotion kuruldu. apt-get FFmpeg hazırlığı 12 dk iş sınırına takıldı, render başlamadı, artifact yok.
+- Yalnızca kabul workflow'u düzeltildi: render doğrulama aracı kurulumundan önce; sistem araçları yoksa npm üzerinden sabit sürümlü Linux FFmpeg/FFprobe, 2 dk hazırlık sınırı, doğrulama hata verse bile mevcut MP4 ve kaynak WAV saklanır. Motor kaynakları değişmedi. Yeni tek render gerekli, V0.10 başlamadı.
