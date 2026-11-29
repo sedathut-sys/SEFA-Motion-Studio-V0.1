@@ -1,0 +1,8 @@
+const segmenter=new Intl.Segmenter('tr',{granularity:'grapheme'});
+export const graphemes=s=>Array.from(segmenter.segment(s),x=>x.segment);
+export function textStyle(p={}){const s={family:'Arial, sans-serif',size:48,weight:700,tracking:0,lineHeight:1.25,align:'center',color:'#ffffff',...p};if(typeof s.family!=='string'||!s.family||!Number.isFinite(s.size)||s.size<=0||!Number.isFinite(s.tracking)||!Number.isFinite(s.lineHeight)||s.lineHeight<=0||!['left','center','right'].includes(s.align))throw Error('Invalid text style');return s}
+export const fontString=s=>s.weight+' '+s.size+'px '+s.family;
+export function layoutText(text,measure,style={},maxWidth=Infinity){const s=textStyle(style);if(typeof text!=='string'||typeof measure!=='function'||!(maxWidth>0))throw Error('Invalid layout');const lines=[];let line=[],width=0,word=-1;
+function flush(){lines.push({items:line,width});line=[];width=0}
+for(const paragraph of text.split('\n')){for(const token of paragraph.match(/\S+|\s+/gu)||[]){const space=/^\s+$/u.test(token),chars=graphemes(token);if(!space)word++;const sizes=chars.map(c=>measure(c)+s.tracking);const total=sizes.reduce((a,b)=>a+b,0);if(!space&&line.length&&width+total>maxWidth)flush();if(space&&!line.length)continue;for(let i=0;i<chars.length;i++){if(!Number.isFinite(sizes[i])||sizes[i]<0)throw Error('Invalid measured width');line.push({text:chars[i],word:space?-1:word,x:width,width:sizes[i],space});width+=sizes[i]}}flush()}
+let index=0;return {lines:lines.map((l,i)=>({...l,items:l.items.map(g=>({...g,index:g.space?-1:index++,x:g.x-(s.align==='center'?l.width/2:s.align==='right'?l.width:0),y:(i-(lines.length-1)/2)*s.size*s.lineHeight}))})),count:index,wordCount:word+1,style:s}}

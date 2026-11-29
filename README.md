@@ -38,3 +38,6 @@ Yerel dosya içe alma: `await loadModelFile(file)` ile .obj veya .json; File nes
 
 ### V0.9 ses senkronizasyonu
 Remotion ham MP4 üretiminden sonra `node scripts/sync-audio.mjs out/audio-probe.mp4 public/audio-probe.wav out/audio-probe-synced.mp4` kullan (FFmpeg ve FFprobe gerekir). Video akışı yeniden kodlanmaz. `python3 scripts/verify-audio-probe.py` iki kanal korelasyonunu, süreyi, video akış hash'ini ve sekiz ritim vuruşunu kontrol eder. Audio acceptance workflow manuel çalıştırılır; ham ve senkronlu dosya ayrı tutulur.
+
+## V0.10
+`npm test`, `npm run render:type-probe`. `src/engine/type`: `layoutText`, `textMotion`, `glyphState`, `drawKineticText`, `drawLogo`, `extrudeMask`, `textMesh`, `textModel`. Harf/kelime animasyonları, vektör logo ve gerçek maskeden 3D extrusion. Karmaşık script shaping, font outline/bevel ve SVG import yok.

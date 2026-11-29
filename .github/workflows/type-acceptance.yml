@@ -1,0 +1,61 @@
+name: V0.10 Type acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/type-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: type-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and regression tests
+        run: npm test
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Render typography laboratory
+        run: npm run render:type-probe
+      - name: Prepare verification tools
+        timeout-minutes: 2
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            npm install --prefix "$RUNNER_TEMP/sefa-tools" --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @ffmpeg-installer/linux-x64@4.1.0 @ffprobe-installer/linux-x64@5.1.0
+            mkdir -p "$RUNNER_TEMP/sefa-bin"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" "$RUNNER_TEMP/sefa-bin/ffmpeg"
+            ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffprobe-installer/linux-x64/ffprobe" "$RUNNER_TEMP/sefa-bin/ffprobe"
+            echo "$RUNNER_TEMP/sefa-bin" >> "$GITHUB_PATH"
+          fi
+      - name: Verify output and preserved sources
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          p='out/type-probe.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',120),v
+          assert abs(float(v['duration'])-4)<.1
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          print('PASS: 120-frame MP4 full decode')
+          PY
+          git diff --exit-code d9ac70ceeea629a5fa1f12d1cb70d76950cc82e9 -- src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/scene.mjs src/engine/objects.mjs src/projects/audio-probe.mjs src/projects/motion-probe.mjs src/projects/son-filo.mjs scripts/sync-audio.mjs scripts/verify-audio-probe.py
+          ffmpeg -v error -ss 1.1 -i out/type-probe.mp4 -frames:v 1 out/type-kinetic.jpg
+          ffmpeg -v error -ss 2.4 -i out/type-probe.mp4 -frames:v 1 out/type-3d.jpg
+          ffmpeg -v error -ss 3.9 -i out/type-probe.mp4 -frames:v 1 out/type-logo.jpg
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/type-probe.mp4') != ''
+        with:
+          name: studio-v010-acceptance
+          path: out/
+          retention-days: 1
+          if-no-files-found: error

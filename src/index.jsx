@@ -9,6 +9,7 @@ import {cameraProbe,cameraRenderers} from './projects/camera-probe.mjs';
 import {fxProbe,probeFxRenderers} from './projects/fx-probe.mjs';
 import {motionProbe,motionRenderers} from './projects/motion-probe.mjs';
 import {audioProbe,audioRenderers} from './projects/audio-probe.mjs';
+import {typeProbe,typeProbeRenderers} from './projects/type-probe.mjs';
 const Player=({project,renderers,audio})=>{const frame=useCurrentFrame(),ref=useRef(null);useLayoutEffect(()=>{renderProject(ref.current.getContext('2d'),project,frame,renderers)},[frame,project,renderers]);return <AbsoluteFill style={{backgroundColor:'#000'}}><canvas ref={ref} width={project.width} height={project.height} style={{width:'100%',height:'100%'}}/>{audio&&<Audio src={staticFile(audio)}/>}</AbsoluteFill>};
 const Trailer=()=> <Player project={sonFilo} renderers={sonFiloRenderers} audio="score.wav"/>;
 const Probe=()=> <Player project={probe} renderers={probeRenderers}/>;
@@ -18,5 +19,6 @@ const CameraProbe=()=> <Player project={cameraProbe} renderers={cameraRenderers}
 const FxProbe=()=> <Player project={fxProbe} renderers={probeFxRenderers}/>;
 const MotionProbe=()=> <Player project={motionProbe} renderers={motionRenderers}/>;
 const AudioProbe=()=> <Player project={audioProbe} renderers={audioRenderers} audio="audio-probe.wav"/>;
-const Root=()=> <>{[[sonFilo,Trailer],[probe,Probe],[modelProbe,ModelProbe],[lightProbe,LightProbe],[cameraProbe,CameraProbe],[fxProbe,FxProbe],[motionProbe,MotionProbe],[audioProbe,AudioProbe]].map(([p,C])=><Composition key={p.id} id={p.id} component={C} width={p.width} height={p.height} fps={p.fps} durationInFrames={p.durationInFrames}/>)}</>;
+const TypeProbe=()=> <Player project={typeProbe} renderers={typeProbeRenderers}/>;
+const Root=()=> <>{[[sonFilo,Trailer],[probe,Probe],[modelProbe,ModelProbe],[lightProbe,LightProbe],[cameraProbe,CameraProbe],[fxProbe,FxProbe],[motionProbe,MotionProbe],[audioProbe,AudioProbe],[typeProbe,TypeProbe]].map(([p,C])=><Composition key={p.id} id={p.id} component={C} width={p.width} height={p.height} fps={p.fps} durationInFrames={p.durationInFrames}/>)}</>;
 registerRoot(Root);
