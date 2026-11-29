@@ -1,0 +1,19 @@
+import {timelineRenderers,renderTimeline} from '../timeline/render.mjs';
+import {validateTimeline} from '../timeline/project.mjs';
+export const legacyBackend={id:'legacy',draw:timelineRenderers.model3d};
+export function backendId(project,props={}){return props.backend??project.renderBackend??'legacy'}
+export function createRenderSession(project,adapters=[]){
+ validateTimeline(project);
+ const map=new Map([['legacy',legacyBackend]]);
+ for(const a of adapters){if(!a||typeof a.id!=='string'||typeof a.draw!=='function'||map.has(a.id))throw Error('Invalid or duplicate render backend');map.set(a.id,a)}
+ const resolve=props=>{const name=backendId(project,props),a=map.get(name);if(!a)throw Error('Unavailable render backend: '+name);return a};
+ resolve({});
+ const assets=Object.values(project.assets).filter(a=>a.kind==='object'&&a.type==='model3d');
+ for(const a of assets){const b=resolve(a.props);if(a.props?.glbBase64&&b.id==='legacy')throw Error('GLB requires a supporting backend')}
+ let ready=false,disposed=false,pending=null;
+ const registry={...timelineRenderers,model3d(ctx,props,env){resolve(props).draw(ctx,props,env)}};
+ return {prepare(){if(disposed)throw Error('Disposed render session');return pending??=(async()=>{for(const a of assets){const b=resolve(a.props);await b.prepare?.(a.props)}if(disposed)throw Error('Disposed during prepare');ready=true})()},
+ draw(ctx,frame){if(!ready||disposed)throw Error('Render session not ready');renderTimeline(ctx,project,frame,registry)},
+ dispose(){if(disposed)return;disposed=true;for(const a of map.values())a.dispose?.()},
+ backendFor:props=>resolve(props).id};
+}

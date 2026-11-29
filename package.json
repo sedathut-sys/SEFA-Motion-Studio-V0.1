@@ -1,6 +1,6 @@
 {
   "name": "sefa-motion-studio",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "scripts": {
     "prestudio": "python3 scripts/score.py && node scripts/audio-probe.mjs",
@@ -18,12 +18,14 @@
     "render:audio-probe": "remotion render src/index.jsx AudioProbe out/audio-probe.mp4 --codec=h264 --concurrency=2",
     "render:type-probe": "remotion render src/index.jsx TypeProbe out/type-probe.mp4 --codec=h264 --concurrency=2",
     "prerender:timeline-probe": "node scripts/timeline-probe.mjs",
-    "render:timeline-probe": "remotion render src/index.jsx TimelineProbe out/timeline-probe-raw.mp4 --codec=h264 --concurrency=2"
+    "render:timeline-probe": "remotion render src/index.jsx TimelineProbe out/timeline-probe-raw.mp4 --codec=h264 --concurrency=2",
+    "still:render-probe": "remotion still src/render-probe.jsx ThreeRenderProbe out/three.png --frame=12 --gl=swangle"
   },
   "dependencies": {
     "remotion": "4.0.504",
     "@remotion/cli": "4.0.504",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "three": "0.180.0"
   }
 }

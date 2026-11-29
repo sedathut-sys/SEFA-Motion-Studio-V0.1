@@ -1,0 +1,49 @@
+name: V0.11.1 A-B render acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-backend-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies
+        run: npm install --no-audit --no-fund
+      - name: Regression and backend tests
+        run: npm test
+      - name: Check preserved engines
+        run: git diff --exit-code 9ff958b92cc14b6faec77eb6f7a050aa32d15a65 -- src/engine/3d src/engine/audio src/engine/fx src/engine/motion src/engine/type src/engine/timeline src/projects/son-filo.mjs src/scene-v02.js src/index.jsx
+      - name: Same scene stills and GLB
+        run: |
+          mkdir -p out
+          time npx remotion still src/render-probe.jsx LegacyRenderProbe out/legacy.png --frame=12 --gl=swangle
+          time npx remotion still src/render-probe.jsx ThreeRenderProbe out/three.png --frame=12 --gl=swangle
+          time npx remotion still src/render-probe.jsx GlbRenderProbe out/glb.png --frame=12 --gl=swangle
+      - name: Verify stills and record lock
+        run: |
+          python3 - <<'PY'
+          import struct,hashlib,pathlib
+          for name in ('legacy','three','glb'):
+              p=pathlib.Path('out/'+name+'.png'); b=p.read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(1280,720)
+              assert len(b)>10000
+              print(name,len(b),hashlib.sha256(b).hexdigest())
+          assert pathlib.Path('out/legacy.png').read_bytes()!=pathlib.Path('out/three.png').read_bytes()
+          PY
+          cp package-lock.json out/package-lock.json
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*.png') != ''
+        with:
+          name: studio-v0111-ab-stills
+          path: out/
+          retention-days: 1
