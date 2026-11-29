@@ -1,0 +1,81 @@
+name: V0.12 short template video
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/template-video.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies and test first
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v012-template
+          path: prior
+          run-id: 46293159870
+          github-token: ${{ github.token }}
+      - name: Verify inspected still and reuse audio
+        run: |
+          cd prior
+          echo 'a040488900c2ee69e90d3e38b06b2c63782972aebfbe1e35d7d0254aa87b9782  template-product.png' | sha256sum -c -
+          echo '8fa69bc3ca1fda8ab58defe6f4536e832cc49cbe3baf07c92f441df53b8edec3  sample/audio.wav' | sha256sum -c -
+          cd ..
+          mkdir -p out
+          cp prior/input.json prior/sample/project.json prior/sample/audio.wav out/
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import {templateRequests} from './src/projects/template-probe.mjs';import {instantiateTemplate} from './src/engine/templates/engine.mjs';import {saveProject} from './src/engine/timeline/project.mjs';import {timelineWav} from './src/engine/timeline/audio.mjs';const r=templateRequests.TemplateProduct,p=instantiateTemplate(r);assert.deepEqual(JSON.parse(readFileSync('out/input.json')),r);assert.equal(readFileSync('out/project.json','utf8'),saveProject(p));assert.deepEqual(readFileSync('out/audio.wav'),Buffer.from(timelineWav(p)))"
+      - name: Render one short sample
+        run: npx remotion render src/template-entry.jsx TemplateProduct out/template-raw.mp4 --codec=h264 --concurrency=2 --gl=swangle
+      - name: Ensure FFmpeg is available
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Mux exact WAV without video rerender
+        run: node scripts/sync-audio.mjs out/template-raw.mp4 out/audio.wav out/template.mp4
+      - name: Verify video and stereo synchronization
+        run: |
+          python3 - <<'PY'
+          import json,subprocess,array,math,wave,hashlib,pathlib
+          p='out/template.mp4'
+          def ff(*args):return subprocess.check_output(['ffmpeg','-v','error',*args])
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p]))
+          v=next(s for s in d['streams'] if s['codec_type']=='video');a=next(s for s in d['streams'] if s['codec_type']=='audio')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',960,540,'30/1',90)
+          assert (a['codec_name'],int(a['channels']),int(a['sample_rate']))==('aac',2,48000)
+          assert all(abs(float(s['duration'])-3)<.01 and abs(float(s['start_time']))<.001 for s in (v,a))
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
+          h=lambda f:ff('-i',f,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-')
+          assert h(p)==h('out/template-raw.mp4')
+          with wave.open('out/audio.wav','rb') as w:
+              assert w.getnchannels()==2 and w.getframerate()==48000 and w.getnframes()==144000
+              x=array.array('h',w.readframes(w.getnframes()))
+          y=array.array('f',ff('-i',p,'-map','0:a:0','-f','f32le','-'))
+          cor=[]
+          for c in (0,1):
+              u=x[c::2];z=y[c:len(x):2]
+              assert len(z)==len(u)
+              r=sum(i*j for i,j in zip(u,z))/math.sqrt(sum(i*i for i in u)*sum(j*j for j in z))
+              assert r>.95 and max(map(abs,z))<1
+              cor.append(r)
+          result={'frames':90,'duration':3,'width':960,'height':540,'audioCorrelation':cor,'videoStreamHash':h(p).decode().strip(),'sha256':hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest(),'bytes':pathlib.Path(p).stat().st_size}
+          pathlib.Path('out/verification.json').write_text(json.dumps(result,indent=2));print('SEFA_TEMPLATE_MP4 '+json.dumps(result))
+          PY
+          for F in 30 60 84; do
+            ffmpeg -v error -i out/template.mp4 -vf "select=eq(n\,$F)" -frames:v 1 "out/video-$F.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/template-raw.mp4') != ''
+        with:
+          name: studio-v012-video
+          path: out/
+          retention-days: 1
