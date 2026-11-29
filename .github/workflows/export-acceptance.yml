@@ -25,7 +25,8 @@ jobs:
       - name: Preserve previous sources and tests
         run: git diff --exit-code 00181e7f0a05c94279fee6d1977090a6d438dd26 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/export/**' ':(exclude)src/export-entry.jsx' ':(exclude)src/projects/export-probe.mjs' ':(exclude)src/editor/app.mjs' ':(exclude)tests/export.test.mjs'
       - name: Ensure FFmpeg
-        run: command -v ffmpeg && command -v ffprobe
+        run: |
+          command -v ffmpeg && command -v ffprobe || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
       - name: Prepare two queued jobs
         run: |
           mkdir -p out

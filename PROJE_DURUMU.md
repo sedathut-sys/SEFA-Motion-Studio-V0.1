@@ -285,3 +285,5 @@ Actions 46296534831: 470/470 test, browser timeout (literal separator). Actions 
 
 ## V0.17 onayı / V0.18 geliştirme
 V0.17 teknik kabulü onaylandı; archive/v0.17 = 00181e7f0a05c94279fee6d1977090a6d438dd26. V0.18 çıktı profilleri 720p/1080p/4K, wide/portrait/square, uniform fit ve 2D koordinat ölçekleme, model3d native/source viewport, FPS kaynak kare örnekleme ve tam süre koşulu, CRF/bitrate, seri yerel render kuyruğu, piksel-kare ve tahmini buffer bütçesi, timeout, FFmpeg stereo mux ve doğrulama, editörden render işi JSON. Önce 471 eski test + yeni test, tek 4K PNG ve 1 sn 1080p 24 FPS MP4. 4K video doğrulanmayacak; kaynak raster/rig/texture ayrıntısı sınırlı. Yeni bağımlılık yok. V0.19 başlamadı. Sonuç bekleniyor.
+
+İlk Actions 46297354173: regresyon ve kaynak koruma adımları başarılı; runner FFmpeg/FFprobe kontrolü başarısız, render başlamadı. Ücretsiz runner sistem paketi kurulumu fallback eklendi. Tekrar doğrulama bekleniyor.
