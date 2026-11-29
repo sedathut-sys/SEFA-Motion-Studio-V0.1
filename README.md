@@ -50,5 +50,7 @@ Remotion ham MP4 üretiminden sonra `node scripts/sync-audio.mjs out/audio-probe
 
 CI: 234/234 tests, three real 720p stills. See PROJE_DURUMU.md for limitations and artifact. Lock generated in CI artifact, not committed yet.
 
-## V0.11.1 C — Cycles (acceptance pending)
+## V0.11.1 C — Cycles (technical verification passed; user acceptance pending)
 `node scripts/blender-render.mjs project.json 12,15` prepares only requested Blender model3d source frames, using shared camera, world matrices and material/light values, a canonical packet SHA-256 and PNG checksum. Blender 4.5.16 CPU, RGBA, AgX, denoise, procedural studio environment. `src/engine/render/blender.mjs` loads verified pre-rendered frames through the common session. `npx remotion still src/blender-probe.jsx BlenderRenderProbe out/blender.png --frame=12 --gl=swangle` tests timeline compositing. Missing/corrupt frames fail explicitly. GLB import, full animations, physical GPU, rig/FX shared depth and exact cross-engine light/texture equivalence are outside C. Lock restored from accepted A–B artifact by CI.
+
+C verified: 253/253 tests; exact A–B dependency lock committed, npm ci. Cache schema v2 uses canonical input JSON + source frame, not evaluated floating-point matrices. Initial CI generated one real CPU PNG; recovery reused exact PNG and verified Remotion compositing without another Blender render. See PROJE_DURUMU.md.
