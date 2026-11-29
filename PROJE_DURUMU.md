@@ -77,3 +77,6 @@ Dünya uzayında look-at kamera, perspektif/ortografik izdüşüm, FOV, zoom, ro
 Kullanıcı V0.6 teknik kabulünü onayladı. archive/v0.6, commit 075f24a02bd376017baee9e028569fcc1a73657d.
 ## V0.7 parçacık, fizik ve efekt motoru
 src/engine/fx: bağımsız deterministik yayıcı, sürekli/burst doğum, tohumlu rastgelelik, ömür ve boyut/opaklık eğrisi, parçacık bütçesi, 3B hız/yerçekimi/rüzgâr (ivme)/sürüklenme, sabit adımlı yatay zemin çarpışması ve sekme/sürtünme; Canvas parçacık çizimi, isteğe bağlı V0.6 kamera projeksiyonu. Ateş, duman, kıvılcım, patlama, yağmur, kar, enerji şablonları. Simülasyon kare sırasına bağımsız. Sınırlamalar: sadece yatay zemin çarpışması, parçacık-parçacık ve mesh çarpışması yok, hacimsel duman/akışkan/gerçek aydınlatma yok; 3B kamera projeksiyonu mevcut fakat 3D sahne z-buffer ile ortak örtülme henüz yok. Önceki motor dosyaları korunur. Dört panelde tüm yedi efekt, 4 sn/120 kare; 87 eski + 25 yeni test ve tek kısa kabul renderı. Sonuç bekleniyor, V0.8 başlamadı.
+
+## V0.7 kabul çalışması
+- Commit e47e8bc1f586d65dc8dbb863141a3c6c93cc92a5; Actions 46251523972. Birim ve regresyon test aşaması başarılı; Remotion kurulumu tamamlandı. Nihai 120 kare MP4 doğrulaması ve kullanıcı onayı bekleniyor.
