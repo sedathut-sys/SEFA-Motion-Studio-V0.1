@@ -1,0 +1,4 @@
+import {readFileSync,writeFileSync} from 'node:fs';import {readCommand,preflightCommand} from '../src/engine/commands/engine.mjs';import {blankProject} from '../src/engine/editor/state.mjs';import {loadProject,saveProject} from '../src/engine/timeline/project.mjs';import {createAssetLibrary} from '../src/engine/assets/library.mjs';
+const [command,out,existing]=process.argv.slice(2);if(!command||!out)throw Error('Usage: node scripts/command-build.mjs command.txt output.json [existing.json]');
+const library=createAssetLibrary(JSON.parse(readFileSync('public/library/manifest.json')),p=>readFileSync('public/library/'+p));
+const x=await preflightCommand(readCommand(readFileSync(command,'utf8')),existing?loadProject(readFileSync(existing,'utf8')):blankProject(),{library,manifest:()=>JSON.parse(readFileSync('public/blender-cache/manifest.json'))});writeFileSync(out,saveProject(x.project));console.log(JSON.stringify(x.summary));

@@ -57,3 +57,19 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addObject(b.dat
 $('play').onclick=()=>{if(playing){stop();return}if(!session)return;playing=true;$('play').textContent='Ⅱ Duraklat';const start=performance.now(),initial=frame;function tick(now){if(!playing)return;setFrame(initial+Math.floor((now-start)*p().fps/1000));if(frame>=p().durationInFrames-1)stop();else requestAnimationFrame(tick)}requestAnimationFrame(tick)};
 canvas.addEventListener('pointerdown',e=>{const {scene,clip}=current();if(!clip||frame<scene.start+clip.start||frame>=scene.start+clip.end)return;const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*p().width,y=(e.clientY-b.top)/b.height*p().height;apply({type:'transform',property:'x',value:x});apply({type:'transform',property:'y',value:y})});
 refresh();try{library=createAssetLibrary(await(await get('/public/library/manifest.json')).json(),async path=>(await get('/public/library/'+path)).arrayBuffer());$('library').replaceChildren(...library.list().filter(a=>a.kind.startsWith('model-')).map(a=>button(a.id,()=>addObject('model',a.id))));prepare()}catch(e){error(e)}
+\n// V0.17 command panel: check first; only a validated preview can commit.
+import {readCommand,preflightCommand,commitCommand} from '../engine/commands/engine.mjs';
+let commandPreview=null,commandEpoch=0;
+const cmdStatus=s=>{$('command-status').textContent=s};
+function invalidateCommand(){commandEpoch++;commandPreview=null;$('command-apply').disabled=true;$('command-result').textContent=''}
+$('command-open').onclick=()=>{$('command-dialog').showModal();invalidateCommand();cmdStatus('Komut bekleniyor')};
+$('command-close').onclick=()=>$('command-dialog').close();
+$('command-input').oninput=()=>{invalidateCommand();cmdStatus('Yeniden doğrulayın')};
+$('command-check').onclick=async()=>{invalidateCommand();const token=commandEpoch,expected=ed.save();cmdStatus('Doğrulanıyor…');try{
+ const command=readCommand($('command-input').value);
+ const preview=await preflightCommand(command,p(),{library,manifest:async()=> (await get('/public/blender-cache/manifest.json')).json()});
+ if(token!==commandEpoch)return;if(ed.save()!==expected)throw Error('Proje değişti; yeniden doğrulayın');
+ commandPreview={preview,expected};$('command-result').textContent=JSON.stringify({command,summary:preview.summary,engines:preview.decisions.map(d=>({asset:d.assetId,engine:d.chosen})),offlineFrames:preview.offlineFrames},null,2);
+ $('command-apply').disabled=false;cmdStatus('Doğrulandı • uygulamaya hazır')
+ }catch(e){if(token===commandEpoch)cmdStatus('Hata: '+e.message)}};
+$('command-apply').onclick=()=>{try{if(!commandPreview)throw Error('Önce doğrulayın');const {preview,expected}=commandPreview;commitCommand(ed,preview,expected);stop();sel={};frame=0;audioSelection=null;invalidateCommand();$('command-dialog').close();refresh();prepare()}catch(e){invalidateCommand();cmdStatus('Hata: '+e.message)}};

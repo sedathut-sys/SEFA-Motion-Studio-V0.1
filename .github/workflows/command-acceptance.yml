@@ -1,0 +1,40 @@
+name: V0.17 command acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/command-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+      - name: All regression and command tests
+        run: npm test
+      - name: Preserve prior source
+        run: git diff --exit-code bfb6d3fd462b891bc3c6e5fc9271752310d7f4f4 -- package.json package-lock.json src public/library tests scripts/editor-browser-test.mjs scripts/editor-server.mjs ':(exclude)src/editor/app.mjs' ':(exclude)src/engine/commands/**' ':(exclude)tests/commands.test.mjs'
+      - name: Real browser acceptance
+        run: |
+          mkdir -p out
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/command-browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-v017-commands
+          path: out/
+          retention-days: 1
