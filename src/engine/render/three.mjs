@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {areaLights,atmosphere} from '../quality/environment.mjs';
 import {studioLook} from '../quality/look.mjs';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -20,7 +22,7 @@ export function toThreeGeometry(raw,g){
  if(raw.kind==='plane')return new T.PlaneGeometry(...raw.args);
  const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(g.vertices.flat(),3));
  if(g.uvs)b.setAttribute('uv',new T.Float32BufferAttribute(g.uvs.flat(),2));
- b.setIndex(g.triangles.flat());b.computeVertexNormals();return b;
+ b.setIndex(g.triangles.flat());if(g.normals)b.setAttribute('normal',new T.Float32BufferAttribute(g.normals.flat(),3));else b.computeVertexNormals();return b;
 }
 // GLB v2, embedded data only: no render-time network fetches, compressed decoders not yet supported.
 export function embeddedGlb(base64){
@@ -44,7 +46,9 @@ export function createThreeBackend({prepareResources}={}){
  return mat;
  }
  async function prepare(p){
- if(disposed)throw Error('Three backend disposed');if(scenes.has(p))return;const look=studioLook(p);init();const scene=new T.Scene();scene.environment=environment.texture;scene.environmentIntensity=p.render?.environmentStrength??.6;
+ if(disposed)throw Error('Three backend disposed');if(scenes.has(p))return;const look=studioLook(p),fog=atmosphere(p),areas=areaLights(p);init();const scene=new T.Scene();scene.environment=environment.texture;scene.environmentIntensity=p.render?.environmentStrength??.6;
+ if(fog){scene.fog=new T.Fog(fog.color,fog.near,fog.far);scene.background=new T.Color(fog.color)}
+ if(areas.length){RectAreaLightUniformsLib.init();for(const a of areas){const l=new T.RectAreaLight(a.color,a.intensity,a.width,a.height);l.position.fromArray(a.position);l.lookAt(...a.target);scene.add(l)}}
  const root=new T.Group();scene.add(root);let model=null,meshes=new Map(),mixer=null,actions=[],cleanup;const resources=new Set();try{
  if(p.glbBase64){const gltf=await new GLTFLoader().parseAsync(embeddedGlb(p.glbBase64),'');root.add(gltf.scene);gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(gltf.animations.length){mixer=new T.AnimationMixer(gltf.scene);actions=gltf.animations.map(a=>mixer.clipAction(a));actions[0].play()}}
  else{model=loadModel(p.model);const gs=Object.fromEntries(Object.entries(model.geometries).map(([k,g])=>[k,toThreeGeometry(p.model.geometries[k],g)]));for(const g of Object.values(gs))resources.add(g);const ms=Object.fromEntries(Object.entries(model.materials).map(([k,m])=>{const mat=buildMaterial(m,model.textures,look?.materials[k]);mat.name=k;resources.add(mat);if(mat.map)resources.add(mat.map);return [k,mat]}));for(const n of flatten(model.nodes,0)){const m=new T.Mesh(gs[n.geometry],ms[n.material]);m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true;root.add(m);meshes.set(n.id,m)}}

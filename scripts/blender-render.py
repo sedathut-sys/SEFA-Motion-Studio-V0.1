@@ -48,6 +48,9 @@ def build_mesh(name,g):
             uv=mesh.uv_layers.new(name='UVMap')
             for poly in mesh.polygons:
                 for li in poly.loop_indices:uv.data[li].uv=g['uvs'][mesh.loops[li].vertex_index]
+    if g.get('normals'):
+        for poly in mesh.polygons:poly.use_smooth=True
+        mesh.normals_split_custom_set_from_vertices(g['normals'])
     mesh.name=name;return mesh
 
 def make_world(scene,p):
@@ -108,6 +111,9 @@ def render(p,path):
         obj=bpy.data.objects.new(d.name,d);scene.collection.objects.link(obj)
         if sun:obj.rotation_euler=(-Vector(l['direction'])).to_track_quat('-Z','Y').to_euler()
         else:obj.location=l['position']
+    for i,a in enumerate(p.get('areaLights',[])):
+        d=bpy.data.lights.new('SEFA area '+str(i),'AREA');d.shape='RECTANGLE';d.size=a['width'];d.size_y=a['height'];d.color=a['linear'];d.energy=a['intensity']*100
+        o=bpy.data.objects.new(d.name,d);scene.collection.objects.link(o);o.location=a['position'];o.rotation_euler=(Vector(a['target'])-o.location).to_track_quat('-Z','Y').to_euler()
     scene.render.filepath=str(path);start=time.monotonic()
     bpy.ops.render.render(write_still=True)
     print('SEFA_CYCLES_RESULT '+json.dumps({'engine':scene.render.engine,'device':scene.cycles.device,'version':bpy.app.version_string,'seconds':round(time.monotonic()-start,3),'samples':scene.cycles.samples,'width':p['width'],'height':p['height'],'objects':len(p['nodes'])}),flush=True)

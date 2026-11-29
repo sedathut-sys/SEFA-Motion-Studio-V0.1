@@ -122,3 +122,6 @@ Approved audit roadmap RC2 quality, RC3 usability, RC4 production acceptance. `a
 4K hareketli video ve dört dakikalık video kullanıcı kararıyla BEKLEMEDE. Aktif geliştirme/üretim/kabul hedefleri 720p ve 1080p. 4K video RC4 dahil zorunlu kabul şartı değildir. Önceki 4K profil kodu ve tarihsel tek kare doğrulaması korunur; 4K veya dört dakikalık video için yeni render yapılmaz. Bu güncel kapsam önceki 4K kabul hedeflerinin yerine geçer; yeniden başlatma yalnız açık kullanıcı onayıyla.
 
 RC2-A teknik doğrulama: 533/533 test, gerçek dört 720p karşılaştırma karesi; [Actions](https://github.com/sedathut-sys/SEFA-Motion-Studio-V0.1/actions/runs/46300969317). Yeni fiziksel look kontrolleri çalışıyor, ancak görsel kalite kabul edilmedi. RC2-B/C bekliyor. 4K hareketli ve dört dakikalık video askıda.
+
+## RC2-B cinematic environments (verification pending)
+Portable parametric roundedBox/torus/cyclorama with explicit normals, three new original library model recipes, studio/daylight lighting presets and camera framing/orbit/dolly/reveal. Rectangular area lights in Three (no area shadows) and Cycles; Three-only distance fog. Model catalog generator `node scripts/build-rc2-library.mjs` appends extension entries without changing original 14 base records. Active 720p/1080p; 4K moving and four-minute video suspended.

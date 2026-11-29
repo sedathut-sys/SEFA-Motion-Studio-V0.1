@@ -215,5 +215,49 @@
         "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
       }
     }
+  ],
+  "extraAssets": [
+    {
+      "id": "optical-module",
+      "kind": "model-json",
+      "format": "json",
+      "path": "models/optical-module.json",
+      "bytes": 5459,
+      "sha256": "bb4cdd83fa5662da31d82940988fc3c9b271a63d41b3c460c9d6bfec917cd295",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-rc2-library.mjs",
+        "attribution": "Original procedural SEFA model; no third-party content."
+      }
+    },
+    {
+      "id": "field-beacon",
+      "kind": "model-json",
+      "format": "json",
+      "path": "models/field-beacon.json",
+      "bytes": 2711,
+      "sha256": "36425f3ab62f63774cf0e664fd578d0e876d43447aef673d26d83bd8e99f4c8f",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-rc2-library.mjs",
+        "attribution": "Original procedural SEFA model; no third-party content."
+      }
+    },
+    {
+      "id": "architectural-gate",
+      "kind": "model-json",
+      "format": "json",
+      "path": "models/architectural-gate.json",
+      "bytes": 2106,
+      "sha256": "ce49d7f064b850183e9221dd6ae3fb275b16057d8cc2f092d7a2c4da5f759009",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-rc2-library.mjs",
+        "attribution": "Original procedural SEFA model; no third-party content."
+      }
+    }
   ]
 }

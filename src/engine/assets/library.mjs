@@ -15,10 +15,11 @@ const bytesOf=b=>b instanceof Uint8Array?Uint8Array.from(b):new Uint8Array(b).sl
 export async function assetHash(bytes){const d=await globalThis.crypto.subtle.digest('SHA-256',bytesOf(bytes));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')}
 export function assetBase64(bytes){const b=bytesOf(bytes);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)}
 export const fromBase64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const allAssets=m=>[...m.assets,...(m.extraAssets??[])];
 export function validateAssetManifest(m){
- if(m?.schemaVersion!==1||!Array.isArray(m.assets)||m.assets.length>2000)fail('Invalid library manifest');
+ if(m?.schemaVersion!==1||!Array.isArray(m.assets)||(m.extraAssets!==undefined&&!Array.isArray(m.extraAssets))||m.assets.length+(m.extraAssets?.length??0)>2000)fail('Invalid library manifest');
  const ids=new Set(),paths=new Set();
- for(const a of m.assets){
+ for(const a of allAssets(m)){
   if(!id(a.id)||ids.has(a.id)||!Object.hasOwn(allowed,a.kind)||a.format!==allowed[a.kind])fail('Invalid or duplicate asset id/kind');
   if(typeof a.path!=='string'||!a.path.split('/').every(s=>/^[a-z0-9][a-z0-9._-]*$/.test(s))||!a.path.endsWith('.'+a.format)||paths.has(a.path))fail('Invalid or duplicate asset path');
   if(!hex(a.sha256)||!Number.isInteger(a.bytes)||a.bytes<=0||a.bytes>18000000)fail('Invalid asset integrity metadata');
@@ -36,7 +37,7 @@ export function validatePbr(m){
 }
 export function createAssetLibrary(manifest,readBytes,{rawMaxBytes=32*1048576,rawMaxEntries=128}={}){
  validateAssetManifest(manifest);if(typeof readBytes!=='function')fail('Asset reader required');
- const index=new Map(manifest.assets.map(a=>[a.id,JSON.parse(JSON.stringify(a))])),cache=createMemo({maxBytes:rawMaxBytes,maxEntries:rawMaxEntries,size:v=>v.byteLength,copy:v=>v.slice()}),derived=createMemo();
+ const index=new Map(allAssets(manifest).map(a=>[a.id,JSON.parse(JSON.stringify(a))])),cache=createMemo({maxBytes:rawMaxBytes,maxEntries:rawMaxEntries,size:v=>v.byteLength,copy:v=>v.slice()}),derived=createMemo();
  const entry=(ref,kind)=>{const a=index.get(ref);if(!a||kind&&a.kind!==kind)fail('Missing or incompatible library asset: '+ref);return a};
  async function bytes(ref,kind){const a=entry(ref,kind);return cache.get(ref,async()=>{const b=bytesOf(await readBytes(a.path));if(b.length!==a.bytes||await assetHash(b)!==a.sha256)fail('Asset integrity mismatch: '+ref);return b})}
  async function json(ref,kind){return JSON.parse(new TextDecoder().decode(await bytes(ref,kind)))}

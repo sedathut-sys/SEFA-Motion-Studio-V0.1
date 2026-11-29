@@ -1,0 +1,130 @@
+{
+  "geometries": {
+    "pillar": {
+      "kind": "roundedBox",
+      "args": [
+        0.64,
+        3.8,
+        0.9,
+        0.14,
+        4
+      ]
+    },
+    "lintel": {
+      "kind": "roundedBox",
+      "args": [
+        3.2,
+        0.7,
+        0.9,
+        0.14,
+        4
+      ]
+    },
+    "base": {
+      "kind": "roundedBox",
+      "args": [
+        1.15,
+        0.3,
+        1.35,
+        0.11,
+        4
+      ]
+    },
+    "inset": {
+      "kind": "roundedBox",
+      "args": [
+        0.12,
+        2.85,
+        0.14,
+        0.045,
+        4
+      ]
+    }
+  },
+  "materials": {
+    "stone": {
+      "baseColor": "#526475",
+      "metallic": 0.12,
+      "roughness": 0.69,
+      "emissive": 0
+    },
+    "base": {
+      "baseColor": "#303c4b",
+      "metallic": 0.25,
+      "roughness": 0.64,
+      "emissive": 0
+    },
+    "strip": {
+      "baseColor": "#b9cddd",
+      "metallic": 0.5,
+      "roughness": 0.4,
+      "emissive": 0.16
+    }
+  },
+  "nodes": [
+    {
+      "id": "pillar-0",
+      "geometry": "pillar",
+      "material": "stone",
+      "transform": {
+        "tx": -1.15,
+        "ty": 0.7
+      }
+    },
+    {
+      "id": "base-0",
+      "geometry": "base",
+      "material": "base",
+      "transform": {
+        "tx": -1.15,
+        "ty": -1.06
+      }
+    },
+    {
+      "id": "strip-0",
+      "geometry": "inset",
+      "material": "strip",
+      "transform": {
+        "tx": -1.15,
+        "ty": 0.7,
+        "tz": 0.48
+      }
+    },
+    {
+      "id": "pillar-1",
+      "geometry": "pillar",
+      "material": "stone",
+      "transform": {
+        "tx": 1.15,
+        "ty": 0.7
+      }
+    },
+    {
+      "id": "base-1",
+      "geometry": "base",
+      "material": "base",
+      "transform": {
+        "tx": 1.15,
+        "ty": -1.06
+      }
+    },
+    {
+      "id": "strip-1",
+      "geometry": "inset",
+      "material": "strip",
+      "transform": {
+        "tx": 1.15,
+        "ty": 0.7,
+        "tz": 0.48
+      }
+    },
+    {
+      "id": "lintel",
+      "geometry": "lintel",
+      "material": "stone",
+      "transform": {
+        "ty": 2.6
+      }
+    }
+  ]
+}
