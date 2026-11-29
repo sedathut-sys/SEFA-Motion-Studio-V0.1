@@ -1,4 +1,4 @@
-# SEFA Motion Studio V0.8
+# SEFA Motion Studio V0.9
 
 Bağımsız 20 saniyelik Galaksi Savaşları: Son Filo konsept fragmanı. 1280×720, 30 FPS, 600 kare, özgün sentezlenmiş ses; gerçek oyun içi kayıt değildir. Özel oyun depolarına ait kaynaklar kullanılmaz.
 
@@ -32,3 +32,6 @@ Yerel dosya içe alma: `await loadModelFile(file)` ile .obj veya .json; File nes
 
 ## V0.8
 `npm test`, `npm run render:motion-probe`. `src/engine/motion`: quaternion, `skeleton`, `forwardKinematics`, `applyTwoBoneIK`, `motionClip`, `sampleClip`, `crossfade`, `motionLibrary`, `bindModel`. Genel karakter ve mekanik nesne hiyerarşileri için rigid model bağlama; yumuşak mesh skinning, eklem limitleri, fiziksel yürüyüş ve glTF animasyonu henüz yok.
+
+## V0.9
+`npm test`, `npm run render:audio-probe`. `src/engine/audio`: generateMusic, effectEvent, mixScore, encodeWav, analyzeMix, beatGrid, frameSync. 48 kHz stereo WAV ve Remotion AAC MP4; 5 bağımsız track, orijinal sentez. Beat-grid senkronu; PCM enerji onset analizi yaklaşık. Dış ses importu, surround ve gelişmiş mastering yok.

@@ -1,9 +1,9 @@
 {
   "name": "sefa-motion-studio",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "scripts": {
-    "prestudio": "python3 scripts/score.py",
+    "prestudio": "python3 scripts/score.py && node scripts/audio-probe.mjs",
     "studio": "remotion studio src/index.jsx",
     "prerender": "python3 scripts/score.py",
     "render": "remotion render src/index.jsx SonFiloTrailer out/son-filo.mp4 --codec=h264 --concurrency=2",
@@ -13,7 +13,9 @@
     "render:light-probe": "remotion render src/index.jsx LightProbe out/light-probe.mp4 --codec=h264 --concurrency=2",
     "render:camera-probe": "remotion render src/index.jsx CameraProbe out/camera-probe.mp4 --codec=h264 --concurrency=2",
     "render:fx-probe": "remotion render src/index.jsx FxProbe out/fx-probe.mp4 --codec=h264 --concurrency=2",
-    "render:motion-probe": "remotion render src/index.jsx MotionProbe out/motion-probe.mp4 --codec=h264 --concurrency=2"
+    "render:motion-probe": "remotion render src/index.jsx MotionProbe out/motion-probe.mp4 --codec=h264 --concurrency=2",
+    "prerender:audio-probe": "node scripts/audio-probe.mjs",
+    "render:audio-probe": "remotion render src/index.jsx AudioProbe out/audio-probe.mp4 --codec=h264 --concurrency=2"
   },
   "dependencies": {
     "remotion": "4.0.504",

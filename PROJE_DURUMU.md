@@ -1,4 +1,4 @@
-# SEFA Motion Studio — V0.8
+# SEFA Motion Studio — V0.9
 29 Kasım 2026. Sistem odaklı yol haritası kullanıcı tarafından onaylandı. Genel amaçlı bağımsız video üretim stüdyosu: %80 motor, %20 örnek videolar ve doğrulama.
 ## Korunan sürümler
 - V0.1: archive/v0.1, Actions 46246204954.
@@ -98,3 +98,8 @@ src/engine/motion: quaternion rotasyon ve shortest-path SLERP, hiyerarşik iskel
 - Actions 46252298308, commit a079e610519c23203bee24b2e4915c9af3073bf1: completed/success, 12/12 işlem adımı, 140/140 test (112 eski + 28 yeni), 0 hata, 120/120 kare, kaynak regresyonu ve MP4 tam decode başarılı.
 - Artifact 15306403937: ZIP 189917 bayt; SHA-256 40cf352a7425e355d61be97b59f842f14d8e323cc1a8d51f888a9c2e5153c0e2 yerel paketle eşleşti. ZIP bütünlüğü başarılı. Yerel ffprobe: H.264, 640×360, 30 FPS, 120 kare, 4.000 sn video (4.053333 sn konteyner), 334678 bayt, sessiz AAC akışı; ffmpeg -xerror tam decode başarılı.
 - 1.0 ve 2.8 saniye orijinal JPEG kareleri incelendi; 3.8 saniye karesi mevcut MP4'ten yerelde çıkarıldı (yeniden render değil). Yürüyüş, koşu ve el sallamaya geçiş ile iki kemikli robot kolunun hareketli hedefi takip etmesi görünür. IK hedef doğruluğu otomatik testlerle de kontrol edildi. Sınırlamalar: köşeli rigid karakter, yerinde prosedürel lokomosyon, ayak sabitleme/zemin ve eklem limitleri yok; esnek skinning, motion capture ve yüz animasyonu henüz yok. Robot kolu sabit platform olmadan basit mekanik bağlantılarla gösteriliyor. Profesyonel görsel kalite kabulü değil. Teknik kapsamı engelleyen önemli kusur saptanmadı; bu kontrolde yeni render veya motor kaynak kodu değişikliği yapılmadı. Kullanıcı onayı bekleniyor; V0.9 başlatılmadı. Ücretli API, Codex ve diğer depo değişikliği yok.
+
+## V0.8 kullanıcı onayı
+Kullanıcı V0.8 teknik kabulünü onayladı. archive/v0.8, commit 75d590515b310d9415c549f34a9fe3b536f34194.
+## V0.9 ses motoru
+src/engine/audio: bağımsız örnek tabanlı sentez, özgün prosedürel nota/müzik üretimi, 7 efekt (kick/snare/hat/impact/whoosh/chime/riser), çoklu track stereo miksaj, pan, gain otomasyonu, mute/solo, fade ve eşit güçlü track crossfade, peak normalizasyon, PCM WAV, enerji penceresi ve onset/tempo tahmini, beat-grid ile kare senkronu. 5 kanallı (track) 4 sn özgün ses ve ritim görselleştirme; çıkış stereo, bağımsız fiziksel çok kanallı surround değil. Tempo tahmini basit enerji farkı, müzikte yarım/çift tempo ve hatalı onset mümkün; görsel senkronizasyon üretilen müziğin bilinen beat-grid'iyle çalışır, dış ses analizinden otomatik değil. Dış ses dosyası içe alma, EQ, kompresör, LUFS, gerçek enstrüman örnekleri ve gerçek zamanlı DAW yok. 140 eski + 28 yeni test, 120 kare tek kısa kabul renderı planlandı. Sonuç bekleniyor; V0.10 başlamadı.

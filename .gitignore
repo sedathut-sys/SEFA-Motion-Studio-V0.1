@@ -1,3 +1,5 @@
 node_modules/
 out/
 public/score.wav
+
+public/audio-probe.wav
