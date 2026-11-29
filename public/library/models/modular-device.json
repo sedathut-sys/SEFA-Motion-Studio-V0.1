@@ -1,0 +1,50 @@
+{
+  "geometries": {
+    "frame": {
+      "kind": "box",
+      "args": [
+        1.6,
+        1.1,
+        0.7
+      ]
+    },
+    "dial": {
+      "kind": "cylinder",
+      "args": [
+        0.38,
+        0.12,
+        40
+      ]
+    }
+  },
+  "materials": {
+    "frame": {
+      "baseColor": "#24374b",
+      "metallic": 0.2,
+      "roughness": 0.48
+    },
+    "dial": {
+      "baseColor": "#d1a66d",
+      "metallic": 0.9,
+      "roughness": 0.26
+    }
+  },
+  "nodes": [
+    {
+      "id": "frame",
+      "geometry": "frame",
+      "material": "frame",
+      "children": [
+        {
+          "id": "dial",
+          "geometry": "dial",
+          "material": "dial",
+          "transform": {
+            "tz": 0.4,
+            "rx": 1.5707963267948966
+          }
+        }
+      ]
+    }
+  ]
+}

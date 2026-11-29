@@ -1,0 +1,10 @@
+{
+  "baseColor": "#ffffff",
+  "metallic": 0.12,
+  "roughness": 0.58,
+  "emissive": 0,
+  "maps": {
+    "baseColor": "cabinet-color",
+    "normal": "cabinet-normal"
+  }
+}

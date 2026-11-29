@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "studio-pedestal",
+      "kind": "model-json",
+      "format": "json",
+      "path": "models/studio-pedestal.json",
+      "bytes": 736,
+      "sha256": "3d467030bce7f98c8c2d8eff0ac44a02fa2b228120578bbe6e208efadc86c71a",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "modular-device",
+      "kind": "model-json",
+      "format": "json",
+      "path": "models/modular-device.json",
+      "bytes": 792,
+      "sha256": "b8c3f3ac1066371dd4899944240fc714594186bd75926cdf75d9bf59b2d1c984",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "speaker-display",
+      "kind": "model-glb",
+      "format": "glb",
+      "path": "models/speaker-display.glb",
+      "bytes": 518788,
+      "sha256": "a7da5de682ce127df10f50db8fae92137712c69d602031973786c00a1256db6c",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "metal-color",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/metal-color.png",
+      "bytes": 5233,
+      "sha256": "0e0a728c7af386a05997a61d0f2e95846b214a15a6f67fb28a5928c3540449e6",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "srgb",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "metal-roughness",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/metal-roughness.png",
+      "bytes": 6291,
+      "sha256": "5bf5e2d677f25a16406380206a5d75caf0e3d0719e0ddf853e375908bb0e40b0",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "linear",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "metal-normal",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/metal-normal.png",
+      "bytes": 5723,
+      "sha256": "afe821652585eac5804e30f63966f0ba2f696f3fb1a0ebbb15cafe30969fe71b",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "linear",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "metal-metalness",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/metal-metalness.png",
+      "bytes": 3920,
+      "sha256": "d4c85883826b71cb7e7d2e2cc05c30323e41b4af11b9b1553659a7f53573ccff",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "linear",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "cabinet-color",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/cabinet-color.png",
+      "bytes": 4462,
+      "sha256": "b3b788e73af4add4e55b61ab4d69a9445e9fb75cfb457bc8f986e3af1a8a4fc1",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "srgb",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "cabinet-normal",
+      "kind": "texture",
+      "format": "png",
+      "path": "textures/cabinet-normal.png",
+      "bytes": 5971,
+      "sha256": "13b69ce365ed848ab93a15b9e2488d4a902b237e6dd7bb60eb6a26de555b4388",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      },
+      "colorSpace": "linear",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "brushed-alloy",
+      "kind": "material",
+      "format": "json",
+      "path": "materials/brushed-alloy.json",
+      "bytes": 234,
+      "sha256": "a427832b575a1b94dd4bff4074b252e141848589db97692cd8bd1969ffac1293",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "woven-cabinet",
+      "kind": "material",
+      "format": "json",
+      "path": "materials/woven-cabinet.json",
+      "bytes": 169,
+      "sha256": "fb9db0e3e5d7b904fdde6ed2420d3d7fe03353a0926dd729d633b7feeb67f5cc",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "satin-brass",
+      "kind": "material",
+      "format": "json",
+      "path": "materials/satin-brass.json",
+      "bytes": 101,
+      "sha256": "fa949610f3b13d7e18317d88dde3ec0313174e415e56aa2af68852172e146c1d",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "soft-charcoal",
+      "kind": "material",
+      "format": "json",
+      "path": "materials/soft-charcoal.json",
+      "bytes": 101,
+      "sha256": "6fd55d62d7871a4a38d08e1420aa0c911a0f4f1946e096d9cd92dc05bc3555d7",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    },
+    {
+      "id": "studio-hdri",
+      "kind": "environment",
+      "format": "hdr",
+      "path": "environments/studio.hdr",
+      "bytes": 33328,
+      "sha256": "3c7611e5bb41d74dcdb56fa757bee19d00bbe4c22436ab54464f1567647941ea",
+      "license": {
+        "id": "LicenseRef-SEFA-Original",
+        "author": "SEFA Motion Studio",
+        "source": "scripts/build-asset-library.mjs",
+        "attribution": "Original procedural SEFA fixture; no third-party asset. No additional redistribution license is granted by this metadata."
+      }
+    }
+  ]
+}

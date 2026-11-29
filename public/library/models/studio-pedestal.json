@@ -1,0 +1,50 @@
+{
+  "geometries": {
+    "base": {
+      "kind": "cylinder",
+      "args": [
+        1.4,
+        0.24,
+        48
+      ]
+    },
+    "top": {
+      "kind": "sphere",
+      "args": [
+        0.8,
+        48,
+        32
+      ]
+    }
+  },
+  "materials": {
+    "base": {
+      "baseColor": "#334a67",
+      "metallic": 0.65,
+      "roughness": 0.35
+    },
+    "top": {
+      "baseColor": "#a4b7d2",
+      "metallic": 0.8,
+      "roughness": 0.24
+    }
+  },
+  "nodes": [
+    {
+      "id": "base",
+      "geometry": "base",
+      "material": "base",
+      "transform": {
+        "ty": -0.75
+      }
+    },
+    {
+      "id": "orb",
+      "geometry": "top",
+      "material": "top",
+      "transform": {
+        "ty": 0.16
+      }
+    }
+  ]
+}

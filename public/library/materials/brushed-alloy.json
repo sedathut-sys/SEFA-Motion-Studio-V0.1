@@ -1,0 +1,12 @@
+{
+  "baseColor": "#ffffff",
+  "metallic": 1,
+  "roughness": 0.95,
+  "emissive": 0,
+  "maps": {
+    "baseColor": "metal-color",
+    "roughness": "metal-roughness",
+    "metalness": "metal-metalness",
+    "normal": "metal-normal"
+  }
+}
