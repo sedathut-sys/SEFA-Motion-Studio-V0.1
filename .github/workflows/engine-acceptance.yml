@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,6 +32,9 @@ jobs:
           npx remotion still src/index.jsx SonFiloTrailer out/son-filo-regression.png --frame=180
       - name: Verify real output
         run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
           python3 - <<'PY'
           import json, subprocess, pathlib
           p='out/studio-probe.mp4'
