@@ -35,3 +35,6 @@ Yerel dosya içe alma: `await loadModelFile(file)` ile .obj veya .json; File nes
 
 ## V0.9
 `npm test`, `npm run render:audio-probe`. `src/engine/audio`: generateMusic, effectEvent, mixScore, encodeWav, analyzeMix, beatGrid, frameSync. 48 kHz stereo WAV ve Remotion AAC MP4; 5 bağımsız track, orijinal sentez. Beat-grid senkronu; PCM enerji onset analizi yaklaşık. Dış ses importu, surround ve gelişmiş mastering yok.
+
+### V0.9 ses senkronizasyonu
+Remotion ham MP4 üretiminden sonra `node scripts/sync-audio.mjs out/audio-probe.mp4 public/audio-probe.wav out/audio-probe-synced.mp4` kullan (FFmpeg ve FFprobe gerekir). Video akışı yeniden kodlanmaz. `python3 scripts/verify-audio-probe.py` iki kanal korelasyonunu, süreyi, video akış hash'ini ve sekiz ritim vuruşunu kontrol eder. Audio acceptance workflow manuel çalıştırılır; ham ve senkronlu dosya ayrı tutulur.

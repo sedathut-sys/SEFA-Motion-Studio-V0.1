@@ -1,9 +1,6 @@
 name: V0.9 Audio acceptance
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/audio-acceptance.yml']
 permissions:
   contents: read
 concurrency:
@@ -36,47 +33,14 @@ jobs:
             ln -s "$RUNNER_TEMP/sefa-tools/node_modules/@ffprobe-installer/linux-x64/ffprobe" "$RUNNER_TEMP/sefa-bin/ffprobe"
             echo "$RUNNER_TEMP/sefa-bin" >> "$GITHUB_PATH"
           fi
+      - name: Synchronize audio without re-render
+        run: node scripts/sync-audio.mjs out/audio-probe.mp4 public/audio-probe.wav out/audio-probe-synced.mp4
       - name: Verify output and preserved sources
         run: |
-          python3 - <<'PY'
-          import json, subprocess, array, math, wave
-          p='out/audio-probe.mp4'
-          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
-          v=next(s for s in d['streams'] if s['codec_type']=='video')
-          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==('h264',640,360,'30/1',120),v
-          assert abs(float(d['format']['duration'])-4)<.15
-          subprocess.run(['ffmpeg','-v','error','-xerror','-i',p,'-f','null','-'],check=True)
-          a=next(s for s in d['streams'] if s['codec_type']=='audio')
-          assert a['codec_name']=='aac' and int(a['channels'])==2,a
-          assert abs(float(a['duration'])-4)<.15,a
-          pcm=array.array('h',subprocess.check_output(['ffmpeg','-v','error','-i',p,'-map','0:a:0','-f','s16le','-ac','2','-ar','48000','-']))
-          rms=math.sqrt(sum((x/32768)**2 for x in pcm)/len(pcm))
-          assert rms>.015 and max(abs(x) for x in pcm)<32768, rms
-          with wave.open('public/audio-probe.wav','rb') as f:
-              original=array.array('h',f.readframes(f.getnframes()))
-          # Check zero-lag waveform similarity after AAC encoding (not merely non-silence).
-          n=min(len(original),len(pcm))
-          x=original[:n:8]; y=pcm[:n:8]
-          corr=sum(a*b for a,b in zip(x,y))/math.sqrt(sum(a*a for a in x)*sum(b*b for b in y))
-          assert corr>.85,corr
-          print('AAC zero-lag waveform correlation:',corr)
-          # Inspect real video pixels at beat vs half-beat; ring radius expands on beat.
-          frames=subprocess.check_output(['ffmpeg','-v','error','-i',p,'-vf','crop=180:180:230:78,format=rgb24','-f','rawvideo','-'])
-          stride=180*180*3
-          def ring(frame):
-              data=frames[frame*stride:(frame+1)*stride]
-              return sum(data[i+1]>140 and data[i+2]>150 and data[i]<120 for i in range(0,len(data),3))
-          assert ring(15)>ring(22), (ring(15),ring(22))
-          print('Beat visual pixel count:',ring(15),ring(22))
-          stats=json.load(open('out/audio-analysis.json'))
-          assert stats['samples']==192000 and len(stats['trackPeaks'])==5 and stats['rms']>.015
-          print('PASS: 120-frame H264 MP4 full decode; stereo AAC non-silent RMS',rms)
-          print('Audio analysis:',stats)
-
-          PY
+          python3 scripts/verify-audio-probe.py
           git diff --exit-code 75d590515b310d9415c549f34a9fe3b536f34194 -- src/scene-v02.js scripts/score.py src/projects/son-filo.mjs src/projects/studio-probe.mjs src/projects/model-probe.mjs src/engine/3d src/engine/scene.mjs src/engine/objects.mjs src/projects/camera-probe.mjs src/projects/light-probe.mjs src/engine/fx src/projects/fx-probe.mjs src/engine/motion src/projects/motion-probe.mjs
-          ffmpeg -v error -ss 1.0 -i out/audio-probe.mp4 -frames:v 1 out/audio-a.jpg
-          ffmpeg -v error -ss 2.8 -i out/audio-probe.mp4 -frames:v 1 out/audio-b.jpg
+          ffmpeg -v error -ss 0.5 -i out/audio-probe-synced.mp4 -frames:v 1 out/audio-beat.jpg
+          ffmpeg -v error -ss 0.733333 -i out/audio-probe-synced.mp4 -frames:v 1 out/audio-between.jpg
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('out/audio-probe.mp4') != ''
         with:
