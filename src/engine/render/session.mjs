@@ -10,10 +10,12 @@ export function createRenderSession(project,adapters=[]){
  resolve({});
  const assets=Object.values(project.assets).filter(a=>a.kind==='object'&&a.type==='model3d');
  for(const a of assets){const b=resolve(a.props);if(a.props?.glbBase64&&b.id==='legacy')throw Error('GLB requires a supporting backend')}
+ let current=project;
  let ready=false,disposed=false,pending=null;
  const registry={...timelineRenderers,model3d(ctx,props,env){resolve(props).draw(ctx,props,env)}};
  return {prepare(){if(disposed)throw Error('Disposed render session');return pending??=(async()=>{for(const a of assets){const b=resolve(a.props);await b.prepare?.(a.props)}if(disposed)throw Error('Disposed during prepare');ready=true})()},
- draw(ctx,frame){if(!ready||disposed)throw Error('Render session not ready');renderTimeline(ctx,project,frame,registry)},
+ draw(ctx,frame){if(!ready||disposed)throw Error('Render session not ready');renderTimeline(ctx,current,frame,registry)},
+ replaceProject(next){if(!ready||disposed)throw Error('Render session not ready');validateTimeline(next);const nextAssets=Object.values(next.assets).filter(a=>a.kind==='object'&&a.type==='model3d');if(next.fps!==current.fps||next.renderBackend!==current.renderBackend||nextAssets.length!==assets.length||nextAssets.some((a,i)=>a.props!==assets[i].props||resolve(a.props).id==='blender'))throw Error('Prepared model set changed');current=next;},
  dispose(){if(disposed)return;disposed=true;for(const a of map.values())a.dispose?.()},
  backendFor:props=>resolve(props).id};
 }

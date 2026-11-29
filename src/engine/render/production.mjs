@@ -19,10 +19,11 @@ export async function prepareProductionProject(project,options={}){
 // Explicit offline hold is an authored source choice, never a fallback.
 export function offlineSource(props,source){return props.sourceHold??source}
 export async function requiredOfflineFrames(project,frames){
- validateTimeline(project);const map=new Map();
+ validateTimeline(project);const map=new Map(),keys=new WeakMap();
+ if(!Object.values(project.assets).some(a=>a.kind==='object'&&a.type==='model3d'&&backendId(project,a.props)==='blender')){for(const f of frames)if(!Number.isInteger(f)||f<0||f>=project.durationInFrames)throw Error('Frame outside timeline');return []}
  for(const f of frames){const t=timelineAt(project,f);for(const [s,l] of [[t.current,t.local],...(t.previous?[[t.previous,t.previousLocal]]:[])]){
   for(const {clip,source} of activeClips(s.layers,l)){const a=project.assets[clip.asset];if(a.kind!=='object'||a.type!=='model3d'||backendId(project,a.props)!=='blender')continue;
-   const frame=offlineSource(a.props,source),key=await requestKey(a.props,frame);
+   const frame=offlineSource(a.props,source);let byFrame=keys.get(a.props);if(!byFrame){byFrame=new Map();keys.set(a.props,byFrame)}if(!byFrame.has(frame))byFrame.set(frame,await requestKey(a.props,frame));const key=byFrame.get(frame);
    if(!map.has(key))map.set(key,{key,source:frame,assetId:clip.asset,props:a.props});
   }
  }}

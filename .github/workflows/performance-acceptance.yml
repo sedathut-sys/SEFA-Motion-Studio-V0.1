@@ -1,0 +1,54 @@
+name: V0.19 performance acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/performance-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies and regression tests
+        run: |
+          echo '760751270bae7c8dfdf2604c45855b3923186744d5c86fd621d4e6634ac3c399  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Preserve unrelated previous sources and tests
+        run: git diff --exit-code 6f814d59e48f58e1863e8b8acb713bbed4425c91 -- package.json package-lock.json src public/library tests ':(exclude)src/engine/performance/**' ':(exclude)src/engine/assets/library.mjs' ':(exclude)src/engine/render/session.mjs' ':(exclude)src/engine/render/production.mjs' ':(exclude)src/engine/export/profile.mjs' ':(exclude)src/editor/app.mjs' ':(exclude)src/export-entry.jsx' ':(exclude)tests/performance.test.mjs'
+      - name: Run real editor and previous command regression
+        run: |
+          mkdir -p out
+          node scripts/editor-server.mjs > out/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          node scripts/command-browser-test.mjs
+      - name: Same browser workload against archived V0.18
+        run: |
+          mkdir -p out /tmp/sefa-before
+          git archive 6f814d59e48f58e1863e8b8acb713bbed4425c91 | tar -x -C /tmp/sefa-before
+          ln -s "$PWD/node_modules" /tmp/sefa-before/node_modules
+          PORT=4174 node /tmp/sefa-before/scripts/editor-server.mjs > out/baseline-server.log 2>&1 &
+          A=$!
+          PORT=4173 node scripts/editor-server.mjs > out/candidate-server.log 2>&1 &
+          B=$!
+          trap 'kill "$A" "$B" || true' EXIT
+          node scripts/performance-browser.mjs before-1 4174
+          node scripts/performance-browser.mjs after-1 4173
+          node scripts/performance-browser.mjs after-2 4173
+          node scripts/performance-browser.mjs before-2 4174
+          node scripts/compare-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-v019-performance
+          path: out/
+          retention-days: 1
