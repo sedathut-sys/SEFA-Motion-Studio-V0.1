@@ -80,5 +80,7 @@ V0.12 accepted and archived. `src/engine/ads` compiles brand identity, product c
 
 V0.13 verified: 369/369 tests, two independent brand campaigns with actual 16:9 and 9:16 Three.js stills, two 6-second stereo WAVs, one successful Actions. No MP4 produced; see PROJE_DURUMU.md for hashes, scope and visual limitations. V0.14 not started.
 
-## V0.14 — reusable game trailer production (acceptance pending)
+## V0.14 — reusable game trailer production (technical verification passed; user acceptance pending)
 V0.13 accepted and archived. Trailer compiler uses V0.12 templates and V0.13 shot recipes, five reusable blocks, six movement clips, deterministic blended rigid character pose sequences, three original procedural 2D environment plates/weather, action marker-aligned FX/audio, typography, logos and common engine planning. `node scripts/trailer-build.mjs request.json out/trailer` exports JSON/plan/WAV. `npx remotion studio src/trailer-entry.jsx` opens separate compositions. Character uses Legacy rigid joints; model reveal uses common engine selection. No deformable skinning, game engine capture, physically integrated 3D environment, external media import, or automatic Blender source generation. Three sample stills planned; no full video by default.
+
+V0.14 verified: 399/399 tests, two independent projects, three real stills, two 6-second stereo WAVs, one successful Actions. No video or new Cycles render; see PROJE_DURUMU.md for scope and visual limitations. V0.15 not started.
