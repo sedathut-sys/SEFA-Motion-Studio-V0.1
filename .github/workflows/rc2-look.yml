@@ -1,4 +1,5 @@
 name: RC2-A physical studio look acceptance
+# Blender Principled anisotropy socket compatibility.
 on:
   workflow_dispatch:
   push:
@@ -40,8 +41,8 @@ jobs:
           echo "BLENDER_BIN=$RUNNER_TEMP/blender-$V-linux-x64/blender" >> "$GITHUB_ENV"
       - name: Two necessary Cycles source frames
         run: |
+          trap 'if [ -d public/blender-cache ]; then cp -r public/blender-cache out/blender-cache; fi' EXIT
           node scripts/blender-render.mjs out/offline.json 12
-          cp -r public/blender-cache out/blender-cache
       - name: Four matched stills
         run: node scripts/export-queue.mjs out/jobs.json out
       - name: Verify matched image differences and integrity

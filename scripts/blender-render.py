@@ -12,7 +12,9 @@ def build_material(name,m,textures,physical=None):
         bs.inputs['Coat Weight'].default_value=physical['coat']
         bs.inputs['Coat Roughness'].default_value=physical['coatRoughness']
         bs.inputs['IOR'].default_value=physical['ior']
-        bs.inputs['Anisotropic IOR Level'].default_value=physical['anisotropy']
+        anisotropic=bs.inputs.get('Anisotropic') or bs.inputs.get('Anisotropic IOR Level')
+        if anisotropic is None:raise ValueError('Missing anisotropy socket: '+str([x.name for x in bs.inputs]))
+        anisotropic.default_value=physical['anisotropy']
         bs.inputs['Anisotropic Rotation'].default_value=(physical['anisotropyRotation']/(2*math.pi))%1
     if m['texture']:
         t=textures[m['texture']]; size=128; im=bpy.data.images.new(name+'_texture',width=size,height=size,float_buffer=True)

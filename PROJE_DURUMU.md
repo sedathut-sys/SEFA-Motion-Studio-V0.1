@@ -327,3 +327,5 @@ V0.19 teknik kabulü kullanıcı tarafından onaylandı; archive/v0.19 = 1b717eb
 - Dört dakikalık video BEKLEMEDE. Bu iş için render, kaynak harcaması veya yeniden başlatma yok; açık kullanıcı onayı gerekir.
 ## RC2-A geliştirme
 Opt-in JSON model studioLook: coat, coatRoughness, IOR, anisotropy/rotation, Three shadow map/extent/bias ve Cycles sun angle/point radius. Three MeshPhysicalMaterial, Cycles Principled BSDF. Legacy desteklemediğinde seçici reddeder; GLB desteği sonraki aşama. Eski sahneler değişmez. Aynı kamera, model, çözünürlük ve 24 Cycles sample ile önce-sonra dört kompozit PNG; iki Cycles kaynak karesi. Otomatik testler önce. Görüntü farkı kalite puanı değildir. Sonuç bekleniyor; RC2-B/RC3 başlamadı, V1.0 release yok.
+
+RC2-A ilk Actions 46300862373: 533/533 test, eski kaynak ve eşdeğer paket kontrolü geçti. Baseline Cycles 12.818 sn, SHA256 2b4f56c8f44403b0f1f77f2407b2571a34c7c00dfc7116efcecb1b99d8fffd63; enhanced frame KeyError: Anisotropic IOR Level. Blender 4.5 socket adı Anisotropic öncelikli ve açık hata fallback; ilk baseline arşivlenemedi. İkinci workflow kaynak cache'i hata halinde de arşivleyecek. Nihai kabul bekleniyor.
