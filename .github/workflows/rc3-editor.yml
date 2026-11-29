@@ -42,3 +42,5 @@ jobs:
           name: studio-rc3-b-editor
           path: out/
           retention-days: 1
+
+# Retry after explicit starting lane and exact undo/redo browser assertions.
